@@ -33,7 +33,7 @@
           <div class="carousel-section">
             <el-carousel :interval="5000" arrow="always" height="300px">
               <el-carousel-item v-for="item in carouselData" :key="item.id">
-                <div class="carousel-item" @click="goToJobDetail(item.jobId)">
+                <div class="carousel-item">
                   <img :src="item.image" :alt="item.title" />
                   <div class="carousel-overlay">
                     <h3>{{ item.title }}</h3>
@@ -292,11 +292,21 @@ export default {
           jobApi.getJobList({ ...requestBase, status: 2 })
         ])
         
-        const jobs = responses.flatMap(res => this.getJobRecords(res.data))
-        this.jobList = Array.from(new Map(jobs.map(this.normalizeJob).map(job => [job.id, job])).values())
-        this.total = this.jobList.length
+        let jobs = responses.flatMap(res => this.getJobRecords(res.data))
+        jobs = Array.from(new Map(jobs.map(this.normalizeJob).map(job => [job.id, job])).values())
+
+        // 客户端分类筛选（兜底，Mock API 不处理后端过滤）
+        if (this.currentCategory !== '全部') {
+          jobs = jobs.filter(job =>
+            job.categoryName === this.currentCategory ||
+            job.type === this.currentCategory ||
+            job.category === this.currentCategory
+          )
+        }
+
+        this.total = jobs.length
         const start = (this.pageNum - 1) * this.pageSize
-        this.jobList = this.jobList.slice(start, start + this.pageSize)
+        this.jobList = jobs.slice(start, start + this.pageSize)
       } catch (error) {
         this.$message.error(error.message || '获取兼职列表失败')
       } finally {
@@ -355,7 +365,7 @@ export default {
       if (Array.isArray(data)) return data
       return data?.records || data?.list || []
     },
-    
+
     goToJobDetail(id) {
       if (id) {
         sessionStorage.setItem('currentJobId', String(id))

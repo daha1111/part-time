@@ -45,7 +45,6 @@
                   <el-button size="small" type="warning" @click="toggleStudentStatus(scope.row)">
                     {{ scope.row.status === 'active' ? '禁用' : '启用' }}
                   </el-button>
-                  <el-button size="small" type="danger" @click="deleteStudent(scope.row)">删除</el-button>
                 </div>
               </template>
             </el-table-column>
@@ -99,7 +98,6 @@
                   <el-button size="small" type="warning" @click="toggleMerchantStatus(scope.row)">
                     {{ scope.row.status === 'active' ? '禁用' : '启用' }}
                   </el-button>
-                  <el-button size="small" type="danger" @click="deleteMerchant(scope.row)">删除</el-button>
                 </div>
               </template>
             </el-table-column>
@@ -414,26 +412,6 @@ export default {
         this.$message.error('状态更新失败')
       }
     },
-    async deleteStudent(student) {
-      try {
-        await this.$confirm('确定要删除这个学生吗？', '提示', {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning'
-        })
-        await adminApi.deleteUser(student.id)
-        const index = this.students.indexOf(student)
-        if (index > -1) {
-          this.students.splice(index, 1)
-          this.studentTotal--
-        }
-        this.$message.success('删除成功')
-      } catch (error) {
-        if (error !== 'cancel') {
-          this.$message.error('删除失败')
-        }
-      }
-    },
     searchMerchants() {
       this.merchantPage = 1
       this.fetchMerchants()
@@ -453,26 +431,6 @@ export default {
         this.$message.success(`已${merchant.status === 'active' ? '启用' : '禁用'}商家 ${merchant.name}`)
       } catch (error) {
         this.$message.error('状态更新失败')
-      }
-    },
-    async deleteMerchant(merchant) {
-      try {
-        await this.$confirm('确定要删除这个商家吗？', '提示', {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning'
-        })
-        await adminApi.deleteUser(merchant.id)
-        const index = this.merchants.indexOf(merchant)
-        if (index > -1) {
-          this.merchants.splice(index, 1)
-          this.merchantTotal--
-        }
-        this.$message.success('删除成功')
-      } catch (error) {
-        if (error !== 'cancel') {
-          this.$message.error('删除失败')
-        }
       }
     }
   }

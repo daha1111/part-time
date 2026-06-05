@@ -8,11 +8,13 @@
       
       <!-- 搜索和筛选 -->
       <div class="search-section">
-        <el-input
+        <el-autocomplete
           v-model="searchQuery"
-          placeholder="搜索举报内容或相关账号"
+          :fetch-suggestions="querySearchAsync"
+          placeholder="搜索活动名称或相关账号"
           prefix-icon="el-icon-search"
           style="width: 300px; margin-right: 10px;"
+          @select="handleActivitySelect"
         />
         <el-select v-model="reportType" placeholder="举报类型" style="width: 120px; margin-right: 10px;">
           <el-option label="全部" value="" />
@@ -120,7 +122,7 @@
 
 <script>
 import AdminNavbar from '@/components/AdminNavbar.vue'
-import { adminApi } from '@/api/index.js'
+import { adminApi, jobApi } from '@/api/index.js'
 import { mapGetters } from 'vuex'
 
 export default {
@@ -138,7 +140,8 @@ export default {
       reportTotal: 0,
       reportPage: 1,
       detailDialogVisible: false,
-      currentReport: null
+      currentReport: null,
+      allJobTitles: []
     }
   },
   computed: {
@@ -146,8 +149,32 @@ export default {
   },
   mounted() {
     this.fetchReports()
+    this.loadAllJobTitles()
   },
   methods: {
+    async loadAllJobTitles() {
+      try {
+        const res = await jobApi.getJobList({ pageNum: 1, pageSize: 200 })
+        const jobs = res.data?.list || res.data?.records || res.data || []
+        this.allJobTitles = jobs.map(job => job.title)
+      } catch (error) {
+        console.error('加载活动名称失败:', error)
+      }
+    },
+    querySearchAsync(queryString, cb) {
+      if (!queryString.trim()) {
+        cb([])
+        return
+      }
+      const keyword = queryString.toLowerCase()
+      const results = this.allJobTitles
+        .filter(title => title.toLowerCase().includes(keyword))
+        .map(title => ({ value: title }))
+      cb(results)
+    },
+    handleActivitySelect(item) {
+      this.searchQuery = item.value
+    },
     async fetchReports() {
       try {
         // 将前端状态映射到后端状态

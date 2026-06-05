@@ -627,9 +627,9 @@ export const mockResumes = {
 export const mockCarouselData = [
   {
     id: 1,
-    image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=1200&h=400&fit=crop',
-    title: '热门兼职推荐',
-    jobId: 1
+    image: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200&h=400&fit=crop',
+    title: '校园兼职招聘',
+    jobId: 3
   },
   {
     id: 2,
@@ -639,8 +639,8 @@ export const mockCarouselData = [
   },
   {
     id: 3,
-    image: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200&h=400&fit=crop',
-    title: '校园内勤兼职',
+    image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=1200&h=400&fit=crop',
+    title: '校园内勤',
     jobId: 2
   }
 ]

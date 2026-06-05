@@ -23,7 +23,7 @@
           <div class="carousel-section">
             <el-carousel :interval="5000" arrow="always" height="300px">
               <el-carousel-item v-for="item in carouselData" :key="item.id">
-                <div class="carousel-item" @click="goToJobDetail(item.jobId)">
+                <div class="carousel-item">
                   <img :src="item.image" :alt="item.title" />
                   <div class="carousel-overlay">
                     <h3>{{ item.title }}</h3>
@@ -406,7 +406,8 @@ export default {
       this.loadJobList()
       window.scrollTo({ top: 0, behavior: 'smooth' })
     },
-    
+
+
     goToJobDetail(id) {
       if (id) {
         sessionStorage.setItem('currentJobId', String(id))

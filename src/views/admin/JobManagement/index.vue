@@ -67,7 +67,6 @@
               </template>
               <template v-else>
                 <el-button size="small" type="warning" @click="forceOffline(scope.row)">强制下架</el-button>
-                <el-button size="small" type="danger" @click="deleteJob(scope.row)">删除</el-button>
               </template>
             </div>
           </template>
@@ -224,10 +223,12 @@ export default {
     async fetchJobs() {
       try {
         // 将前端状态映射到后端状态
+        // 0=待审核 1=已通过 2=已拒绝 3=已强制下架
         let status = undefined
         if (this.auditStatus === 'pending') status = 0
-        else if (this.auditStatus === 'approved') status = 2
-        else if (this.auditStatus === 'rejected') status = 3
+        else if (this.auditStatus === 'approved') status = 1
+        else if (this.auditStatus === 'rejected') status = 2
+        else if (this.auditStatus === 'offline') status = 3
         
         const res = await adminApi.getJobs({
           pageNum: this.jobPage,
@@ -342,13 +343,12 @@ export default {
     getStatusText(status) {
       switch (status) {
         case 0:
-        case 1:
           return '待审核'
-        case 2:
+        case 1:
           return '已通过'
-        case 3:
+        case 2:
           return '已拒绝'
-        case 4:
+        case 3:
           return '已下架'
         default:
           return '未知'
@@ -398,32 +398,13 @@ export default {
           cancelButtonText: '取消',
           type: 'warning'
         })
-        await adminApi.updateJobStatus(job.id, 3)  // 3 = 已下架
+        await adminApi.updateJobStatus(job.id, 3)
         this.$message.success('已强制下架')
         this.fetchJobs()
       } catch (error) {
         if (error !== 'cancel') {
-          this.$message.error('操作失败')
-        }
-      }
-    },
-    async deleteJob(job) {
-      try {
-        await this.$confirm('确定要删除这个兼职吗？', '提示', {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning'
-        })
-        await adminApi.deleteJob(job.id)
-        const index = this.jobs.indexOf(job)
-        if (index > -1) {
-          this.jobs.splice(index, 1)
-          this.jobTotal--
-        }
-        this.$message.success('删除成功')
-      } catch (error) {
-        if (error !== 'cancel') {
-          this.$message.error('删除失败')
+          console.error('强制下架失败:', error)
+          this.$message.error(error.message || '操作失败，请检查后端服务是否运行')
         }
       }
     }

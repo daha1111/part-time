@@ -85,6 +85,14 @@
               <div class="detail-actions">
                 <el-button size="large" @click="goBack">返回</el-button>
                 <el-button
+                  type="danger"
+                  size="large"
+                  plain
+                  @click="openReportDialog"
+                >
+                  举报该兼职
+                </el-button>
+                <el-button
                   type="primary"
                   size="large"
                   :disabled="jobDetail.remaining <= 0 || hasApplied"
@@ -106,13 +114,51 @@
     </div>
     
     <Footer />
+    
+    <!-- 举报弹窗 -->
+    <el-dialog title="举报兼职" :visible.sync="reportDialogVisible" width="500px">
+      <el-form :model="reportForm" :rules="reportRules" ref="reportForm" label-width="100px">
+        <el-form-item label="兼职标题">
+          <div>{{ jobDetail?.title || '-' }}</div>
+        </el-form-item>
+        <el-form-item label="举报原因" prop="reason">
+          <el-select v-model="reportForm.reason" placeholder="请选择举报原因" style="width: 100%;">
+            <el-option label="虚假信息" value="虚假信息" />
+            <el-option label="涉及诈骗" value="涉及诈骗" />
+            <el-option label="色情内容" value="色情内容" />
+            <el-option label="违法内容" value="违法内容" />
+            <el-option label="其他" value="其他" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="详细描述" prop="description">
+          <el-input
+            type="textarea"
+            v-model="reportForm.description"
+            placeholder="请详细描述举报原因和证据（必填）"
+            :rows="4"
+          />
+        </el-form-item>
+        <el-form-item label="证据截图">
+          <el-input
+            type="textarea"
+            v-model="reportForm.evidence"
+            placeholder="如有证据截图链接，请粘贴在此（选填）"
+            :rows="2"
+          />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="reportDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitReport" :loading="reportLoading">提交举报</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import Navbar from '@/components/Navbar.vue'
 import Footer from '@/components/Footer.vue'
-import { jobApi, bookingApi } from '@/api'
+import { jobApi, bookingApi, reportApi } from '@/api'
 import { mapGetters } from 'vuex'
 
 export default {
@@ -126,7 +172,19 @@ export default {
       jobDetail: null,
       loading: false,
       hasApplied: false,
-      appliedJobIds: []
+      appliedJobIds: [],
+      // 举报相关
+      reportDialogVisible: false,
+      reportLoading: false,
+      reportForm: {
+        reason: '',
+        description: '',
+        evidence: ''
+      },
+      reportRules: {
+        reason: [{ required: true, message: '请选择举报原因', trigger: 'change' }],
+        description: [{ required: true, message: '请详细描述举报原因', trigger: 'blur' }]
+      }
     }
   },
   computed: {
@@ -243,6 +301,49 @@ export default {
     
     goBack() {
       this.$router.go(-1)
+    },
+    openReportDialog() {
+      if (!this.isLogin) {
+        this.$message.warning('请先登录')
+        this.$router.push({
+          path: '/login',
+          query: { redirect: this.$route.fullPath }
+        })
+        return
+      }
+      this.reportForm = {
+        reason: '',
+        description: '',
+        evidence: ''
+      }
+      this.$nextTick(() => {
+        this.$refs.reportForm?.clearValidate()
+      })
+      this.reportDialogVisible = true
+    },
+    submitReport() {
+      this.$refs.reportForm.validate(async (valid) => {
+        if (!valid) return
+
+        this.reportLoading = true
+        try {
+          await reportApi.submitReport({
+            reporterId: this.$store.getters['user/userInfo']?.id,
+            reporterType: this.$store.getters['user/userInfo']?.userType || 'student',
+            targetType: 'job',
+            targetId: this.jobDetail.id,
+            reason: this.reportForm.reason,
+            description: this.reportForm.description,
+            evidence: this.reportForm.evidence
+          })
+          this.$message.success('举报成功，我们会尽快处理')
+          this.reportDialogVisible = false
+        } catch (error) {
+          this.$message.error(error.message || '提交举报失败')
+        } finally {
+          this.reportLoading = false
+        }
+      })
     }
   }
 }
@@ -394,11 +495,18 @@ export default {
   font-weight: 500;
 }
 
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
 .detail-actions {
   display: flex;
   gap: 15px;
   padding-top: 30px;
   border-top: 1px solid #f0f0f0;
+  flex-wrap: wrap;
 }
 
 .detail-actions .el-button {

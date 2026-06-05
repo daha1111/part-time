@@ -399,6 +399,53 @@ async function getMockData(url, options) {
     return { code: 200, message: '举报成功', data: null }
   }
 
+  if (url.includes('/api/carousel/list')) {
+    const { mockCarouselData } = await import('@/mock/data.js')
+    return { code: 200, message: 'success', data: mockCarouselData }
+  }
+
+  // ============ 管理端 API Mock ============
+
+  // 管理端修改兼职状态
+  if (url.match(/\/api\/admin\/job\/status\/\d+/)) {
+    return { code: 200, message: '状态更新成功', data: '状态更新成功' }
+  }
+
+  // 管理端删除兼职
+  if (url.match(/\/api\/admin\/job\/\d+/) && !url.includes('/detail') && options.method === 'DELETE') {
+    return { code: 200, message: '删除成功', data: null }
+  }
+
+  // 管理端更新用户状态
+  if (url.match(/\/api\/admin\/user\/status\/\d+/)) {
+    return { code: 200, message: '状态更新成功', data: '状态更新成功' }
+  }
+
+  // 管理端删除用户
+  if (url.match(/\/api\/admin\/user\/\d+/) && options.method === 'DELETE') {
+    return { code: 200, message: '删除成功', data: null }
+  }
+
+  // 管理端更新申请状态
+  if (url.match(/\/api\/admin\/application\/status\/\d+/)) {
+    return { code: 200, message: '状态更新成功', data: null }
+  }
+
+  // 管理端删除申请
+  if (url.match(/\/api\/admin\/application\/\d+/) && options.method === 'DELETE') {
+    return { code: 200, message: '删除成功', data: null }
+  }
+
+  // 管理端兼职详情
+  if (url.match(/\/api\/admin\/job\/\d+\/detail/)) {
+    const id = parseInt(url.split('/')[4])
+    const job = mockJobs.find(j => j.id === id)
+    if (job) {
+      return { code: 200, message: 'success', data: job }
+    }
+    return { code: 404, message: '兼职不存在' }
+  }
+
   if (url.includes('/api/reports') || url.includes('/api/report')) {
     // 公共举报列表
     return { code: 200, message: 'success', data: { list: [], total: 0, pageNum: 1, pageSize: 10 } }

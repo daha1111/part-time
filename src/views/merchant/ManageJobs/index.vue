@@ -10,6 +10,7 @@
           <span class="tip"><el-tag type="warning" size="small">待审核</el-tag> 等待管理员审核</span>
           <span class="tip"><el-tag type="success" size="small">已通过</el-tag> 已通过审核，学生可见</span>
           <span class="tip"><el-tag type="danger" size="small">已拒绝</el-tag> 审核未通过，可查看拒绝原因</span>
+          <span class="tip"><el-tag type="info" size="small">已强制下架</el-tag> 被管理员强制下架，学生不可见</span>
         </div>
       </div>
       
@@ -48,16 +49,19 @@
               <el-tag v-if="scope.row.status === 0" type="warning">待审核</el-tag>
               <el-tag v-else-if="scope.row.status === 1" type="success">已通过</el-tag>
               <el-tag v-else-if="scope.row.status === 2" type="danger">已拒绝</el-tag>
-              <el-tag v-else-if="scope.row.status === 3" type="info">已下架</el-tag>
+              <el-tag v-else-if="scope.row.status === 3" type="danger">已强制下架</el-tag>
               <el-tag v-else type="info">未知</el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="rejectReason" label="拒绝原因" width="200">
+          <el-table-column prop="rejectReason" label="拒绝/下架原因" width="200">
             <template slot-scope="scope">
-              <span v-if="scope.row.status === 3 && scope.row.rejectReason" class="reject-reason">
+              <span v-if="scope.row.status === 3" class="offline-reason">
+                管理员强制下架
+              </span>
+              <span v-else-if="scope.row.status === 2 && scope.row.rejectReason" class="reject-reason">
                 {{ scope.row.rejectReason }}
               </span>
-              <span v-else-if="scope.row.status === 3 && !scope.row.rejectReason" class="reject-reason">
+              <span v-else-if="scope.row.status === 2 && !scope.row.rejectReason" class="reject-reason">
                 信息不符合要求
               </span>
               <span v-else class="no-reason">-</span>
@@ -298,6 +302,12 @@ export default {
 .reject-reason {
   color: #f56c6c;
   font-size: 12px;
+}
+
+.offline-reason {
+  color: #f56c6c;
+  font-size: 12px;
+  font-weight: bold;
 }
 
 .no-reason {

@@ -63,11 +63,13 @@
             <el-table-column prop="location" label="工作地点" min-width="150" />
             <el-table-column prop="recruitCount" label="招聘人数" width="100" />
             <el-table-column prop="applyCount" label="已报名" width="100" />
-            <el-table-column prop="status" label="状态" width="100">
+            <el-table-column label="状态" width="100">
               <template slot-scope="scope">
-                <el-tag v-if="scope.row.status === 1" type="success" size="small">招聘中</el-tag>
-                <el-tag v-else-if="scope.row.status === 0" size="small">已下架</el-tag>
-                <el-tag v-else size="small">已招满</el-tag>
+                <el-tag v-if="scope.row.status === 3" type="danger" size="small">已下架</el-tag>
+                <el-tag v-else-if="scope.row.status === 1 && scope.row.appliedCount >= scope.row.recruitCount" type="warning" size="small">已招满</el-tag>
+                <el-tag v-else-if="scope.row.status === 1" type="success" size="small">招聘中</el-tag>
+                <el-tag v-else-if="scope.row.status === 0" type="info" size="small">待审核</el-tag>
+                <el-tag v-else type="info" size="small">未通过</el-tag>
               </template>
             </el-table-column>
           </el-table>
@@ -76,21 +78,54 @@
         <div class="recent-applications">
           <h3>最近收到的申请</h3>
           <el-table :data="recentApplications" style="width: 100%">
-            <el-table-column prop="jobTitle" label="兼职名称" min-width="150" />
-            <el-table-column prop="applicantName" label="申请人" width="100" />
-            <el-table-column prop="applicantPhone" label="联系方式" width="120" />
-            <el-table-column prop="status" label="状态" width="100">
+            <el-table-column label="兼职名称" min-width="140">
               <template slot-scope="scope">
-                <el-tag v-if="scope.row.status === 0" type="warning" size="small">待处理</el-tag>
-                <el-tag v-else-if="scope.row.status === 2" type="success" size="small">已录用</el-tag>
-                <el-tag v-else-if="scope.row.status === 3" type="danger" size="small">已拒绝</el-tag>
+                {{ scope.row.jobTitle }}
+                <el-tag v-if="scope.row.jobStatus === 3" type="danger" size="mini" style="margin-left: 4px;">已下架</el-tag>
               </template>
             </el-table-column>
-            <el-table-column label="操作" width="100">
+            <el-table-column prop="studentName" label="申请人" width="90" />
+            <el-table-column prop="studentPhone" label="联系方式" width="120" />
+            <el-table-column prop="createdAt" label="申请时间" width="100">
               <template slot-scope="scope">
-                <el-button v-if="scope.row.status === 0" type="success" size="small" @click="approveApplication(scope.row.id)">
-                  通过
-                </el-button>
+                {{ scope.row.createdAt ? scope.row.createdAt.substring(0, 10) : '-' }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="availableTime" label="可工作时间" width="110">
+              <template slot-scope="scope">
+                {{ scope.row.availableTime || '-' }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="remark" label="备注" min-width="120">
+              <template slot-scope="scope">
+                {{ scope.row.remark || '-' }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="status" label="状态" width="90">
+              <template slot-scope="scope">
+                <el-tag v-if="scope.row.status === 1" type="info" size="small">待查看</el-tag>
+                <el-tag v-else-if="scope.row.status === 2" type="success" size="small">已录用</el-tag>
+                <el-tag v-else-if="scope.row.status === 3" type="danger" size="small">已拒绝</el-tag>
+                <el-tag v-else-if="scope.row.status === 4" type="warning" size="small">已取消</el-tag>
+                <el-tag v-else type="info" size="small">待处理</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="180">
+              <template slot-scope="scope">
+                <template v-if="scope.row.jobStatus === 3">
+                  <el-tag type="danger" size="small">兼职已下架</el-tag>
+                </template>
+                <template v-else>
+                  <el-button v-if="scope.row.status === 1" type="success" size="small" @click="approveApplication(scope.row.id)">
+                    录用
+                  </el-button>
+                  <el-button v-if="scope.row.status === 1" type="danger" size="small" plain @click="rejectApplication(scope.row.id)">
+                    拒绝
+                  </el-button>
+                  <el-tag v-else-if="scope.row.status === 2" type="success" size="small">已录用</el-tag>
+                  <el-tag v-else-if="scope.row.status === 3" type="danger" size="small">已拒绝</el-tag>
+                  <el-tag v-else-if="scope.row.status === 4" type="warning" size="small">已取消</el-tag>
+                </template>
               </template>
             </el-table-column>
           </el-table>
@@ -137,24 +172,41 @@ export default {
         this.recentApplications = applications.slice(0, 5)
         this.applicationCount = applications.length
         this.approvedCount = applications.filter(a => a.status === 2).length
-        this.pendingCount = applications.filter(a => a.status === 0).length
+        this.pendingCount = applications.filter(a => a.status === 1).length
       } catch (error) {
         console.error('加载数据失败:', error)
         this.$message.error('获取数据失败: ' + (error.message || '未知错误'))
       }
     },
     async approveApplication(applicationId) {
-      this.$confirm('确定要通过这个申请吗？', '提示', {
+      this.$confirm('确定要录用这个申请人吗？', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'success'
       }).then(async () => {
         try {
           await bookingApi.updateApplicationStatus(applicationId, 2)
-          this.$message.success('申请已通过')
+          this.$message.success('已录用')
           this.loadDashboardData()
         } catch (error) {
-          this.$message.error('操作失败')
+          console.error('录用失败:', error)
+          this.$message.error(error.message || '操作失败')
+        }
+      }).catch(() => {})
+    },
+    async rejectApplication(applicationId) {
+      this.$confirm('确定要拒绝这个申请吗？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(async () => {
+        try {
+          await bookingApi.updateApplicationStatus(applicationId, 3)
+          this.$message.success('已拒绝')
+          this.loadDashboardData()
+        } catch (error) {
+          console.error('拒绝失败:', error)
+          this.$message.error(error.message || '操作失败')
         }
       }).catch(() => {})
     }

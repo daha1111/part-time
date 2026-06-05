@@ -30,7 +30,12 @@
         
         <el-table :data="applicationList" style="width: 100%" v-loading="loading">
           <el-table-column prop="id" label="申请ID" width="80" />
-          <el-table-column prop="jobTitle" label="兼职名称" min-width="200" />
+          <el-table-column label="兼职名称" min-width="200">
+            <template slot-scope="scope">
+              {{ scope.row.jobTitle }}
+              <el-tag v-if="scope.row.jobStatus === 3" type="danger" size="mini" style="margin-left: 4px;">已下架</el-tag>
+            </template>
+          </el-table-column>
           <el-table-column prop="applicantName" label="申请人" width="100" />
           <el-table-column prop="applicantPhone" label="联系方式" width="120" />
           <el-table-column prop="message" label="备注" min-width="150" />
@@ -48,15 +53,26 @@
           </el-table-column>
           <el-table-column label="操作" width="320">
             <template slot-scope="scope">
-              <el-button type="success" size="small" @click="viewResume(scope.row)">
-                查看简历
-              </el-button>
-              <el-button type="primary" size="small" @click="viewApplicationDetail(scope.row)">
-                详情
-              </el-button>
-              <el-button type="danger" size="small" plain @click="reportStudent(scope.row)">
-                举报
-              </el-button>
+              <template v-if="scope.row.jobStatus === 3">
+                <el-tag type="danger" size="small">兼职已下架</el-tag>
+              </template>
+              <template v-else>
+                <el-button type="success" size="small" @click="viewResume(scope.row)">
+                  查看简历
+                </el-button>
+                <el-button type="primary" size="small" @click="viewApplicationDetail(scope.row)">
+                  详情
+                </el-button>
+                <el-button v-if="scope.row.status === 1" type="success" size="small" plain @click="approveApplication(scope.row.id)">
+                  通过
+                </el-button>
+                <el-button v-if="scope.row.status === 1" type="danger" size="small" plain @click="rejectApplication(scope.row.id)">
+                  不通过
+                </el-button>
+                <el-button type="danger" size="small" plain @click="reportStudent(scope.row)">
+                  举报
+                </el-button>
+              </template>
             </template>
           </el-table-column>
         </el-table>
@@ -103,20 +119,23 @@
 
       <span slot="footer" class="dialog-footer">
         <el-button @click="detailVisible = false">关闭</el-button>
-        <el-button
-          v-if="currentApplication && currentApplication.status === 1"
-          type="danger"
-          @click="rejectApplication(currentApplication.id)"
-        >
-          不通过
-        </el-button>
-        <el-button
-          v-if="currentApplication && currentApplication.status === 1"
-          type="primary"
-          @click="approveApplication(currentApplication.id)"
-        >
-          通过
-        </el-button>
+        <template v-if="currentApplication && currentApplication.jobStatus === 3">
+          <el-tag type="danger" size="small">兼职已下架，无法操作</el-tag>
+        </template>
+        <template v-else-if="currentApplication && currentApplication.status === 1">
+          <el-button
+            type="danger"
+            @click="rejectApplication(currentApplication.id)"
+          >
+            不通过
+          </el-button>
+          <el-button
+            type="primary"
+            @click="approveApplication(currentApplication.id)"
+          >
+            通过
+          </el-button>
+        </template>
       </span>
     </el-dialog>
 
