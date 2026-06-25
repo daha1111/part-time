@@ -175,8 +175,8 @@ export default {
 
 <style scoped>
 .student-navbar {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  background: linear-gradient(135deg, #67d2b5 0%, #4cc9a0 50%, #34d399 100%);
+  box-shadow: 0 2px 16px rgba(103, 210, 181, 0.2);
   position: sticky;
   top: 0;
   z-index: 1000;
@@ -186,20 +186,25 @@ export default {
   max-width: 1400px;
   margin: 0 auto;
   padding: 0 20px;
-  height: 60px;
+  height: 56px;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
 .navbar-left .logo {
-  font-size: 20px;
-  font-weight: bold;
+  font-size: 18px;
+  font-weight: 700;
   color: #fff;
   cursor: pointer;
   display: flex;
   align-items: center;
-  min-width: 150px;
+  gap: 6px;
+  min-width: 130px;
+  letter-spacing: 1px;
+}
+.logo-icon {
+  font-size: 22px;
 }
 
 .navbar-center {
@@ -219,9 +224,9 @@ export default {
   left: 50%;
   transform: translateX(-50%);
   background: #fff;
-  border-radius: 4px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  margin-top: 4px;
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  margin-top: 6px;
   min-width: 300px;
   max-height: 400px;
   overflow-y: auto;
@@ -236,7 +241,8 @@ export default {
   gap: 12px;
   transition: background-color 0.2s;
   border-bottom: 1px solid #f0f0f0;
-  color: #606266;
+  color: #475569;
+  font-size: 14px;
 }
 
 .suggestion-item:last-child {
@@ -244,21 +250,21 @@ export default {
 }
 
 .suggestion-item:hover {
-  background-color: #f5f7fa;
+  background-color: #f0fdf4;
 }
 
 .suggestion-item.keyword {
-  background-color: #f0f9ff;
-  color: #409EFF;
+  background-color: #ecfdf5;
+  color: #0f766e;
 }
 
 .suggestion-item i {
-  font-size: 16px;
-  color: #909399;
+  font-size: 15px;
+  color: #94a3b8;
 }
 
 .suggestion-item.keyword i {
-  color: #409EFF;
+  color: #0f766e;
 }
 
 .suggestion-text {
@@ -271,14 +277,14 @@ export default {
 
 .suggestion-salary {
   font-size: 13px;
-  color: #E6A23C;
-  font-weight: 500;
+  color: #f59e0b;
+  font-weight: 600;
 }
 
 .suggestion-empty {
   padding: 20px;
   text-align: center;
-  color: #909399;
+  color: #94a3b8;
   font-size: 14px;
 }
 
@@ -288,31 +294,32 @@ export default {
 }
 
 .nav-item {
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.85);
   cursor: pointer;
-  padding: 8px 20px;
-  border-radius: 4px;
+  padding: 6px 16px;
+  border-radius: 20px;
   transition: all 0.3s;
-  font-size: 15px;
+  font-size: 14px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  font-weight: 500;
 }
 
 .nav-item:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.15);
   color: #fff;
 }
 
 .nav-item.active {
-  background-color: rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.25);
   color: #fff;
 }
 
 .navbar-right {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 12px;
   min-width: 150px;
   justify-content: flex-end;
 }
@@ -320,14 +327,16 @@ export default {
 .applications-button {
   color: rgba(255, 255, 255, 0.9);
   font-size: 14px;
-  padding: 8px 12px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 500;
 }
 
 .applications-button:hover,
 .applications-button.active {
   color: #fff;
-  background: rgba(255, 255, 255, 0.16);
-  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
 }
 
 .user-info {
@@ -336,13 +345,14 @@ export default {
   display: flex;
   align-items: center;
   font-size: 14px;
-  padding: 8px 15px;
-  border-radius: 4px;
+  padding: 6px 12px;
+  border-radius: 20px;
   transition: background-color 0.3s;
+  font-weight: 500;
 }
 
 .user-info:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.15);
 }
 
 @media (max-width: 768px) {

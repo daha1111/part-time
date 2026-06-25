@@ -24,7 +24,10 @@
           class="application-card"
         >
           <div class="card-header">
-            <h3 class="job-title">{{ application.jobTitle || application.jobName }}</h3>
+            <h3 class="job-title">
+              {{ application.jobTitle || application.jobName }}
+              <el-tag v-if="application.jobStatus === 3" type="danger" size="small" class="offline-tag">已下架</el-tag>
+            </h3>
             <el-tag :type="getStatusType(application.status)">
               {{ getStatusText(application.status) }}
             </el-tag>
@@ -50,11 +53,11 @@
           </div>
           
           <div class="card-actions">
-            <el-button size="small" @click="viewJobDetail(application.jobId)">
+            <el-button size="small" :disabled="application.jobStatus === 3" @click="viewJobDetail(application.jobId)">
               查看详情
             </el-button>
             <el-button
-              v-if="application.status === 1 || application.status === '待查看'"
+              v-if="application.jobStatus !== 3 && (application.status === 1 || application.status === '待查看')"
               type="danger"
               size="small"
               @click="cancelApplication(application.id)"
@@ -62,7 +65,7 @@
               取消申请
             </el-button>
             <el-button
-              v-if="application.status === 4 || application.status === '已取消'"
+              v-if="application.jobStatus !== 3 && (application.status === 4 || application.status === '已取消')"
               type="primary"
               size="small"
               @click="viewJobDetail(application.jobId)"
@@ -256,6 +259,7 @@ export default {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: #f8faf8;
 }
 
 .applications-container {
@@ -268,90 +272,107 @@ export default {
 }
 
 .page-header {
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .page-header h2 {
-  font-size: 20px;
-  color: #2c3e50;
+  font-size: 22px;
+  color: #1e293b;
   margin: 0;
+  font-weight: 700;
 }
 
 .filter-tabs {
   background: #fff;
-  padding: 10px 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-  margin-bottom: 20px;
+  padding: 8px 20px;
+  border-radius: 18px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+  margin-bottom: 18px;
 }
 
 .applications-list {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 14px;
 }
 
 .application-card {
   background: #fff;
-  border-radius: 8px;
+  border-radius: 18px;
   padding: 20px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 16px rgba(0,0,0,0.04);
   transition: all 0.3s;
+  border: 2px solid transparent;
 }
 
 .application-card:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 6px 24px rgba(103,210,181,0.1);
+  border-color: #a7f3d0;
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 15px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid #f0f0f0;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f1f5f9;
 }
 
 .job-title {
-  font-size: 18px;
-  color: #2c3e50;
+  font-size: 17px;
+  color: #1e293b;
   margin: 0;
   flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.offline-tag {
+  font-size: 12px;
 }
 
 .card-info {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin-bottom: 15px;
+  gap: 10px;
+  margin-bottom: 14px;
 }
 
 .info-item {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #606266;
+  color: #64748b;
   font-size: 14px;
 }
 
 .info-item i {
-  color: #909399;
+  color: #94a3b8;
+  font-size: 14px;
 }
 
 .card-actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  padding-top: 15px;
-  border-top: 1px solid #f0f0f0;
+  padding-top: 14px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.card-actions .el-button {
+  border-radius: 12px;
 }
 
 .empty-state {
   text-align: center;
   padding: 80px 20px;
   background: #fff;
-  border-radius: 8px;
-  color: #909399;
+  border-radius: 18px;
+  color: #94a3b8;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.04);
 }
 
 .empty-state i {

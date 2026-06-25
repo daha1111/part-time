@@ -266,12 +266,9 @@ export default {
           pageNum: 1,
           pageSize: 1000
         }
-        const responses = await Promise.all([
-          jobApi.getJobList({ ...requestBase, status: 1 }),
-          jobApi.getJobList({ ...requestBase, status: 2 })
-        ])
-        
-        const allJobs = responses.flatMap(res => this.getJobRecords(res.data)).map(this.normalizeJob)
+        // 只请求已通过审核(status=1)的职位
+        const res = await jobApi.getJobList({ ...requestBase, status: 1 })
+        const allJobs = this.getJobRecords(res.data).map(this.normalizeJob)
         const uniqueJobs = Array.from(new Map(allJobs.map(job => [job.id, job])).values())
         this.jobList = uniqueJobs
         this.total = uniqueJobs.length
@@ -464,6 +461,7 @@ export default {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: #f8faf8;
 }
 
 .jobs-container {
@@ -488,38 +486,42 @@ export default {
 
 .category-menu {
   background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  border-radius: 20px;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.04);
   overflow: hidden;
   position: sticky;
-  top: 80px;
+  top: 76px;
 }
 
 .category-title {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #67d2b5 0%, #34d399 100%);
   color: #fff;
-  padding: 15px 20px;
-  font-size: 16px;
-  font-weight: bold;
+  padding: 14px 20px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1px;
 }
 
 .category-item {
   padding: 12px 20px;
   cursor: pointer;
-  transition: all 0.3s;
-  color: #606266;
-  border-bottom: 1px solid #f0f0f0;
+  transition: all 0.25s;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 500;
+  border-bottom: 1px solid #f1f5f9;
 }
 
 .category-item:hover {
-  background: #f5f7fa;
-  color: #409EFF;
+  background: #f0fdf4;
+  color: #0f766e;
 }
 
 .category-item.active {
-  background: #ecf5ff;
-  color: #409EFF;
-  border-left: 3px solid #409EFF;
+  background: #ecfdf5;
+  color: #0f766e;
+  border-left: 3px solid #34d399;
+  font-weight: 600;
 }
 
 .main-content {
@@ -528,10 +530,10 @@ export default {
 }
 
 .carousel-section {
-  margin-bottom: 20px;
-  border-radius: 8px;
+  margin-bottom: 18px;
+  border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.05);
 }
 
 .carousel-item {
@@ -552,7 +554,7 @@ export default {
   bottom: 0;
   left: 0;
   right: 0;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+  background: linear-gradient(transparent, rgba(0,0,0,0.6));
   padding: 20px;
 }
 
@@ -560,50 +562,52 @@ export default {
   color: #fff;
   font-size: 20px;
   margin: 0;
+  font-weight: 600;
 }
 
 .filter-section {
   background: #fff;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-  margin-bottom: 20px;
+  padding: 18px 22px;
+  border-radius: 18px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+  margin-bottom: 18px;
 }
 
 .filter-row {
   display: flex;
-  gap: 30px;
+  gap: 24px;
   flex-wrap: wrap;
 }
 
 .filter-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .filter-label {
-  color: #606266;
+  color: #64748b;
   font-size: 14px;
+  font-weight: 500;
 }
 
 .jobs-list {
   background: #fff;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  padding: 22px;
+  border-radius: 18px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.04);
 }
 
 .job-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 20px;
+  gap: 18px;
   margin-bottom: 20px;
 }
 
 .job-card {
-  border: 1px solid #e4e7ed;
-  border-radius: 8px;
+  border: 2px solid #f1f5f9;
+  border-radius: 18px;
   padding: 20px;
   cursor: pointer;
   transition: all 0.3s;
@@ -613,24 +617,25 @@ export default {
 }
 
 .job-card:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  transform: translateY(-2px);
-  border-color: #409EFF;
+  box-shadow: 0 6px 24px rgba(103,210,181,0.12);
+  transform: translateY(-3px);
+  border-color: #a7f3d0;
 }
 
 .job-card-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 15px;
+  margin-bottom: 14px;
 }
 
 .job-title {
   font-size: 16px;
-  color: #2c3e50;
+  color: #1e293b;
   margin: 0;
   flex: 1;
   line-height: 1.4;
+  font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
@@ -639,33 +644,34 @@ export default {
 }
 
 .job-info {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .info-item {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
-  color: #606266;
-  font-size: 14px;
+  margin-bottom: 7px;
+  color: #64748b;
+  font-size: 13px;
 }
 
 .info-item i {
-  color: #909399;
+  color: #94a3b8;
+  font-size: 14px;
 }
 
 .info-item.salary .salary-value {
-  color: #E6A23C;
-  font-weight: bold;
+  color: #f59e0b;
+  font-weight: 700;
   font-size: 18px;
 }
 
 .job-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 6px;
+  margin-bottom: 10px;
 }
 
 .job-footer {
@@ -673,16 +679,17 @@ export default {
   justify-content: space-between;
   align-items: center;
   padding-top: 12px;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid #f1f5f9;
   margin-top: auto;
 }
 
 .job-merchant {
-  color: #909399;
+  color: #94a3b8;
   font-size: 13px;
   display: flex;
   align-items: center;
   gap: 8px;
+  font-weight: 500;
 }
 
 .report-btn-inline {
@@ -691,24 +698,35 @@ export default {
 }
 
 .job-date {
-  color: #909399;
+  color: #cbd5e1;
   font-size: 12px;
 }
 
 .job-actions {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid #f1f5f9;
 }
 
 .job-actions .el-button {
   width: 100%;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #67d2b5, #34d399);
+  border-color: #34d399;
+}
+.job-actions .el-button:hover {
+  background: linear-gradient(135deg, #5bc4a2, #2bbd86);
+  border-color: #2bbd86;
+}
+.job-actions .el-button:active {
+  background: linear-gradient(135deg, #4cb894, #22ad78);
+  border-color: #22ad78;
 }
 
 .empty-state {
   text-align: center;
   padding: 80px 20px;
-  color: #909399;
+  color: #94a3b8;
 }
 
 .empty-state i {
@@ -726,7 +744,7 @@ export default {
   display: flex;
   justify-content: center;
   padding-top: 20px;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid #f1f5f9;
 }
 
 @media (max-width: 1024px) {
@@ -756,7 +774,7 @@ export default {
   
   .category-item.active {
     border-left: none;
-    border-bottom: 3px solid #409EFF;
+    border-bottom: 3px solid #34d399;
   }
   
   .job-cards {
@@ -771,7 +789,7 @@ export default {
   
   .filter-row {
     flex-direction: column;
-    gap: 15px;
+    gap: 12px;
   }
   
   .filter-item {

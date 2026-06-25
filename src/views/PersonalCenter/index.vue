@@ -39,6 +39,15 @@
                   label-width="100px"
                   class="password-form"
                 >
+                  <el-form-item label="旧密码" prop="oldPassword">
+                    <el-input
+                      v-model="passwordForm.oldPassword"
+                      type="password"
+                      placeholder="请输入旧密码"
+                      show-password
+                    />
+                  </el-form-item>
+
                   <el-form-item label="新密码" prop="newPassword">
                     <el-input
                       v-model="passwordForm.newPassword"
@@ -63,7 +72,7 @@
                       :loading="passwordLoading"
                       @click="handleUpdatePassword"
                     >
-                      修改密码
+                      立即修改
                     </el-button>
                   </el-form-item>
                 </el-form>
@@ -225,6 +234,60 @@
                 </el-form-item>
               </el-form>
             </div>
+
+            <div v-if="activeMenu === 'reports'" class="reports-section">
+              <div class="section-header">
+                <h2>我的举报</h2>
+              </div>
+
+              <div v-loading="reportsLoading" class="reports-list">
+                <div
+                  v-for="report in reportList"
+                  :key="report.id"
+                  class="report-item"
+                >
+                  <div class="report-header">
+                    <div class="report-header-left">
+                      <span class="report-type-tag">{{ report.reportType || '-' }}</span>
+                      <span class="report-target">被举报方：{{ report.reportedUserName || report.reportedUserId || '-' }}</span>
+                    </div>
+                    <el-tag :type="getReportStatusTag(report.status)">
+                      {{ getReportStatusText(report.status) }}
+                    </el-tag>
+                  </div>
+
+                  <div class="report-body">
+                    <div class="info-row">
+                      <span class="label">举报内容：</span>
+                      <span class="value">{{ report.content || '-' }}</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="label">举报时间：</span>
+                      <span class="value">{{ formatDate(report.createdAt) }}</span>
+                    </div>
+                    <div v-if="report.evidence" class="info-row">
+                      <span class="label">证据：</span>
+                      <span class="value">
+                        <a :href="report.evidence" target="_blank">查看证据</a>
+                      </span>
+                    </div>
+                    <div v-if="report.handleRemark" class="info-row">
+                      <span class="label">处理备注：</span>
+                      <span class="value">{{ report.handleRemark }}</span>
+                    </div>
+                    <div v-if="report.handleTime" class="info-row">
+                      <span class="label">处理时间：</span>
+                      <span class="value">{{ formatDate(report.handleTime) }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div v-if="reportList.length === 0 && !reportsLoading" class="empty-state">
+                  <i class="el-icon-warning"></i>
+                  <p>暂无举报记录</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -239,7 +302,7 @@
 import Navbar from '@/components/Navbar.vue'
 import Footer from '@/components/Footer.vue'
 import Sidebar from '@/components/Sidebar.vue'
-import { userApi, bookingApi, resumeApi } from '@/api'
+import { userApi, bookingApi, resumeApi, reportApi } from '@/api'
 import { mapGetters } from 'vuex'
 
 export default {
@@ -259,11 +322,21 @@ export default {
     }
   },
   data() {
+    const validateOldPassword = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error('请输入旧密码'))
+      } else {
+        callback()
+      }
+    }
+
     const validateNewPassword = (rule, value, callback) => {
       if (!value) {
         callback(new Error('请输入新密码'))
       } else if (value.length < 6) {
         callback(new Error('密码长度不能少于6位'))
+      } else if (value === this.passwordForm.oldPassword) {
+        callback(new Error('新密码不能与旧密码相同'))
       } else {
         callback()
       }
@@ -282,10 +355,12 @@ export default {
     return {
       activeMenu: 'info',
       passwordForm: {
+        oldPassword: '',
         newPassword: '',
         confirmPassword: ''
       },
       passwordRules: {
+        oldPassword: [{ validator: validateOldPassword, trigger: 'blur' }],
         newPassword: [{ validator: validateNewPassword, trigger: 'blur' }],
         confirmPassword: [{ validator: validateConfirmPassword, trigger: 'blur' }]
       },
@@ -312,7 +387,9 @@ export default {
       resumeRules: {
         name: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
         phone: [{ required: true, message: '请输入手机号', trigger: 'blur' }]
-      }
+      },
+      reportList: [],
+      reportsLoading: false
     }
   },
   created() {
@@ -326,6 +403,8 @@ export default {
         this.loadBookingList()
       } else if (menu === 'resume') {
         this.loadResume()
+      } else if (menu === 'reports') {
+        this.loadReportList()
       }
     },
     
@@ -338,8 +417,15 @@ export default {
         try {
           await userApi.updatePassword({
             userId: this.userInfo.id,
+            oldPassword: this.passwordForm.oldPassword,
             newPassword: this.passwordForm.newPassword
           })
+          
+          // 同步更新 Mock 密码映射，确保后端挂了也能用新密码登录
+          const mockKey = `${this.userType}_${this.userInfo.id}`
+          const updatedPasswords = JSON.parse(localStorage.getItem('mockUpdatedPasswords') || '{}')
+          updatedPasswords[mockKey] = this.passwordForm.newPassword
+          localStorage.setItem('mockUpdatedPasswords', JSON.stringify(updatedPasswords))
           
           this.$message.success('密码修改成功，请重新登录')
           this.$store.dispatch('user/logout')
@@ -483,6 +569,30 @@ export default {
       return booking.status === 1 || booking.status === '待查看'
     },
 
+    async loadReportList() {
+      this.reportsLoading = true
+      try {
+        const res = await reportApi.getMyReports({
+          reporterId: this.userInfo?.id
+        })
+        this.reportList = res.data?.list || res.data?.records || []
+      } catch (error) {
+        this.$message.error(error.message || '获取举报列表失败')
+      } finally {
+        this.reportsLoading = false
+      }
+    },
+
+    getReportStatusTag(status) {
+      const map = { 0: 'warning', 1: 'success', 2: 'info' }
+      return map[status] || 'info'
+    },
+
+    getReportStatusText(status) {
+      const map = { 0: '待处理', 1: '已处理', 2: '已忽略' }
+      return map[status] || '未知'
+    },
+
     formatDate(dateStr) {
       if (!dateStr) return '-'
       const date = new Date(dateStr)
@@ -604,6 +714,60 @@ export default {
 
 .resume-form {
   max-width: 860px;
+}
+
+.reports-section {
+  padding: 30px;
+}
+
+.reports-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.report-item {
+  border: 1px solid #e4e7ed;
+  border-radius: 8px;
+  padding: 20px;
+  transition: all 0.3s;
+}
+
+.report-item:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.report-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.report-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.report-type-tag {
+  background: #ecf5ff;
+  color: #409EFF;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.report-target {
+  color: #606266;
+  font-size: 14px;
+}
+
+.report-body {
+  margin-bottom: 10px;
 }
 
 .bookings-list {

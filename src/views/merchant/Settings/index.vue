@@ -3,9 +3,20 @@
     <MerchantNavbar />
     
     <div class="settings-container">
-      <div class="settings-header">
-        <h2>商家设置</h2>
-        <p>管理商家信息和账户设置</p>
+      <!-- 欢迎区头部 -->
+      <div class="page-welcome">
+        <div class="welcome-left">
+          <h2 class="page-title">商家设置</h2>
+          <p class="page-subtitle">管理商家信息和账户设置</p>
+        </div>
+        <div class="welcome-right">
+          <div class="cert-mini">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M7 1L8.8 4.6L12.8 5.2L9.9 8L10.6 12L7 10.2L3.4 12L4.1 8L1.2 5.2L5.2 4.6L7 1Z" fill="#6B95A8"/>
+            </svg>
+            <span>认证商家</span>
+          </div>
+        </div>
       </div>
       
       <div class="settings-content">
@@ -48,7 +59,7 @@
               </el-form-item>
               
               <el-form-item>
-                <el-button type="primary" size="large" @click="updateBasicInfo">
+                <el-button class="btn-save" size="large" @click="updateBasicInfo">
                   保存修改
                 </el-button>
               </el-form-item>
@@ -90,7 +101,7 @@
               </el-form-item>
               
               <el-form-item>
-                <el-button type="primary" size="large" @click="updatePassword">
+                <el-button class="btn-save" size="large" :loading="passwordLoading" @click="updatePassword">
                   修改密码
                 </el-button>
               </el-form-item>
@@ -101,7 +112,7 @@
             <el-form
               ref="otherForm"
               :model="otherForm"
-              label-width="120px"
+              label-width="140px"
             >
               <el-form-item label="是否接收邮件通知">
                 <el-switch v-model="otherForm.emailNotification" />
@@ -116,7 +127,7 @@
               </el-form-item>
               
               <el-form-item>
-                <el-button type="primary" size="large" @click="updateOtherSettings">
+                <el-button class="btn-save" size="large" @click="updateOtherSettings">
                   保存设置
                 </el-button>
               </el-form-item>
@@ -130,15 +141,49 @@
 
 <script>
 import MerchantNavbar from '@/components/MerchantNavbar.vue'
+import { userApi } from '@/api'
+import { mapGetters } from 'vuex'
 
 export default {
   name: 'MerchantSettings',
   components: {
     MerchantNavbar
   },
+  computed: {
+    ...mapGetters('user', ['userInfo', 'userType'])
+  },
   data() {
+    const validateCurrentPassword = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error('请输入当前密码'))
+      } else {
+        callback()
+      }
+    }
+    const validateNewPassword = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error('请输入新密码'))
+      } else if (value.length < 6) {
+        callback(new Error('密码长度不能少于6位'))
+      } else if (value === this.accountForm.currentPassword) {
+        callback(new Error('新密码不能与旧密码相同'))
+      } else {
+        callback()
+      }
+    }
+    const validateConfirmPassword = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error('请确认新密码'))
+      } else if (value !== this.accountForm.newPassword) {
+        callback(new Error('两次输入的密码不一致'))
+      } else {
+        callback()
+      }
+    }
+
     return {
       activeTab: 'basic',
+      passwordLoading: false,
       basicForm: {
         name: '',
         contactPerson: '',
@@ -165,24 +210,13 @@ export default {
       },
       accountRules: {
         currentPassword: [
-          { required: true, message: '请输入当前密码', trigger: 'blur' }
+          { validator: validateCurrentPassword, trigger: 'blur' }
         ],
         newPassword: [
-          { required: true, message: '请输入新密码', trigger: 'blur' },
-          { min: 6, message: '密码长度不能少于6位', trigger: 'blur' }
+          { validator: validateNewPassword, trigger: 'blur' }
         ],
         confirmPassword: [
-          { required: true, message: '请确认新密码', trigger: 'blur' },
-          {
-            validator: (rule, value, callback) => {
-              if (value !== this.accountForm.newPassword) {
-                callback(new Error('两次输入的密码不一致'))
-              } else {
-                callback()
-              }
-            },
-            trigger: 'blur'
-          }
+          { validator: validateConfirmPassword, trigger: 'blur' }
         ]
       },
       otherForm: {
@@ -230,16 +264,28 @@ export default {
       this.$refs.accountForm.validate(async valid => {
         if (!valid) return
         
+        this.passwordLoading = true
+        
         try {
-          // 这里应该调用API来更新密码
-          // 由于是模拟环境，我们直接模拟成功
-          setTimeout(() => {
-            this.$message.success('密码修改成功')
-            // 重置表单
-            this.$refs.accountForm.resetFields()
-          }, 1000)
+          await userApi.updatePassword({
+            userId: this.userInfo.id,
+            oldPassword: this.accountForm.currentPassword,
+            newPassword: this.accountForm.newPassword
+          })
+          
+          // 同步更新 Mock 密码映射，确保后端挂了也能用新密码登录
+          const mockKey = `${this.userType}_${this.userInfo.id}`
+          const updatedPasswords = JSON.parse(localStorage.getItem('mockUpdatedPasswords') || '{}')
+          updatedPasswords[mockKey] = this.accountForm.newPassword
+          localStorage.setItem('mockUpdatedPasswords', JSON.stringify(updatedPasswords))
+          
+          this.$message.success('密码修改成功，请重新登录')
+          this.$store.dispatch('user/logout')
+          this.$router.push('/login')
         } catch (error) {
-          this.$message.error('修改失败，请重试')
+          this.$message.error(error.message || '密码修改失败')
+        } finally {
+          this.passwordLoading = false
         }
       })
     },
@@ -261,47 +307,190 @@ export default {
 <style scoped>
 .merchant-settings {
   min-height: 100vh;
-  background: #f5f7fa;
+  background: #f4f6f9;
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 28px 28px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 .settings-container {
   max-width: 800px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 24px 32px;
 }
 
-.settings-header {
-  background: #fff;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+/* ========== 页面欢迎区 ========== */
+.page-welcome {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.page-title {
+  margin: 0 0 4px 0;
+  color: #1e3a5f;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.page-subtitle {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.cert-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #6B95A8;
+  background: rgba(107, 149, 168, 0.08);
+  padding: 5px 12px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+/* ========== 主内容卡片 ========== */
+.settings-content {
+  background: #FFFFFF;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px 28px;
+}
+
+/* ========== 保存按钮 ========== */
+.btn-save {
+  background: linear-gradient(135deg, #1e3a5f, #ff8c42) !important;
+  border: none !important;
+  color: #FFFFFF !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  padding: 10px 28px !important;
+  border-radius: 6px !important;
+  transition: all 0.2s;
+  box-shadow: 0 2px 8px rgba(255, 140, 66, 0.25) !important;
+}
+
+.btn-save:hover {
+  background: linear-gradient(135deg, #1e3a5f, #e67a30) !important;
+  box-shadow: 0 4px 12px rgba(255, 140, 66, 0.35) !important;
+  transform: translateY(-1px);
+}
+
+.btn-save.is-loading {
+  background: linear-gradient(135deg, #1e3a5f, #e67a30) !important;
+  opacity: 0.8;
+}
+
+/* ========== Tab 标签页覆盖 ========== */
+.settings-content ::v-deep .el-tabs__header {
+  margin: 0 0 24px 0;
+  border-bottom: 1px solid #EAECF0;
+}
+
+.settings-content ::v-deep .el-tabs__nav-wrap::after {
+  background-color: transparent;
+}
+
+.settings-content ::v-deep .el-tabs__item {
+  font-size: 14px;
+  font-weight: 500;
+  color: #94a3b8;
+  height: 40px;
+  line-height: 40px;
+  padding: 0 20px;
+  transition: all 0.2s;
+}
+
+.settings-content ::v-deep .el-tabs__item:hover {
+  color: #475569;
+}
+
+.settings-content ::v-deep .el-tabs__item.is-active {
+  color: #1e3a5f;
+  font-weight: 600;
+}
+
+.settings-content ::v-deep .el-tabs__active-bar {
+  background-color: #6B95A8;
+  height: 2px;
+  border-radius: 1px;
+}
+
+/* ========== 表单覆盖 ========== */
+.settings-content ::v-deep .el-form-item__label {
+  color: #475569;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.settings-content ::v-deep .el-input__inner,
+.settings-content ::v-deep .el-textarea__inner {
+  border-color: #e2e8f0;
+  border-radius: 6px;
+  color: #1e3a5f;
+  font-size: 13px;
+  transition: border-color 0.2s;
+}
+
+.settings-content ::v-deep .el-input__inner:hover,
+.settings-content ::v-deep .el-textarea__inner:hover {
+  border-color: #cbd5e1;
+}
+
+.settings-content ::v-deep .el-input__inner:focus,
+.settings-content ::v-deep .el-textarea__inner:focus,
+.settings-content ::v-deep .el-input.is-focus .el-input__inner {
+  border-color: #64748b;
+}
+
+.settings-content ::v-deep .el-textarea__inner {
+  font-family: inherit;
+}
+
+.settings-content ::v-deep .el-form-item {
   margin-bottom: 20px;
 }
 
-.settings-header h2 {
-  margin: 0 0 10px 0;
-  color: #2c3e50;
+/* 必填星号 */
+.settings-content ::v-deep .el-form-item.is-required .el-form-item__label::before {
+  color: #ff8c42;
 }
 
-.settings-header p {
-  margin: 0;
-  color: #606266;
+/* 校验错误 */
+.settings-content ::v-deep .el-form-item.is-error .el-input__inner,
+.settings-content ::v-deep .el-form-item.is-error .el-textarea__inner {
+  border-color: #FF4D4F;
 }
 
-.settings-content {
-  background: #fff;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+/* ========== Switch 覆盖 ========== */
+.settings-content ::v-deep .el-switch__core {
+  border-color: #cbd5e1;
+  background-color: #cbd5e1;
 }
 
+.settings-content ::v-deep .el-switch.is-checked .el-switch__core {
+  border-color: #1e3a5f;
+  background-color: #1e3a5f;
+}
+
+/* ========== 响应式 ========== */
 @media (max-width: 768px) {
   .settings-container {
-    padding: 10px;
+    padding: 16px;
+  }
+  
+  .page-welcome {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
   }
   
   .settings-content {
-    padding: 15px;
+    padding: 20px 16px;
   }
   
   .el-form-item {

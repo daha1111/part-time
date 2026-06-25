@@ -50,10 +50,11 @@ export default {
 
 <style scoped>
 .footer {
-  background: #2c3e50;
-  color: #ecf0f1;
+  background: linear-gradient(180deg, #f0fdf4 0%, #ecfdf5 40%, #d1fae5 100%);
+  color: #475569;
   padding: 40px 0 20px;
   margin-top: 40px;
+  border-top: 3px solid #a7f3d0;
 }
 
 .footer-container {
@@ -64,25 +65,40 @@ export default {
 
 .footer-content {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 30px;
-  margin-bottom: 30px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 28px;
+  margin-bottom: 28px;
 }
 
 .footer-section h3 {
-  font-size: 18px;
-  margin-bottom: 15px;
-  color: #3498db;
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  color: #0f766e;
+  position: relative;
+  padding-bottom: 8px;
+}
+.footer-section h3::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 30px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #34d399, #fbbf24);
 }
 
 .footer-section p {
   line-height: 1.8;
-  margin-bottom: 10px;
-  font-size: 14px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: #64748b;
 }
 
 .footer-section p i {
-  margin-right: 8px;
+  margin-right: 6px;
+  color: #34d399;
 }
 
 .footer-section ul {
@@ -91,48 +107,54 @@ export default {
 }
 
 .footer-section ul li {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .footer-section ul li a {
-  color: #ecf0f1;
+  color: #64748b;
   text-decoration: none;
-  transition: color 0.3s;
+  transition: all 0.2s;
+  font-size: 13px;
+  padding: 3px 0;
+  display: inline-block;
 }
 
 .footer-section ul li a:hover {
-  color: #3498db;
+  color: #0f766e;
+  transform: translateX(4px);
 }
 
 .social-links {
   display: flex;
-  gap: 15px;
+  gap: 12px;
 }
 
 .social-link {
-  width: 40px;
-  height: 40px;
-  background: rgba(255, 255, 255, 0.1);
+  width: 38px;
+  height: 38px;
+  background: #d1fae5;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ecf0f1;
+  color: #0f766e;
   text-decoration: none;
   transition: all 0.3s;
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .social-link:hover {
-  background: #3498db;
+  background: #34d399;
+  color: #fff;
   transform: translateY(-3px);
 }
 
 .footer-bottom {
   text-align: center;
-  padding-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 14px;
+  padding-top: 18px;
+  border-top: 1px solid #a7f3d0;
+  font-size: 13px;
+  color: #94a3b8;
 }
 
 @media (max-width: 768px) {

@@ -287,12 +287,9 @@ export default {
           pageNum: 1,
           pageSize: 1000
         }
-        const responses = await Promise.all([
-          jobApi.getJobList({ ...requestBase, status: 1 }),
-          jobApi.getJobList({ ...requestBase, status: 2 })
-        ])
-        
-        let jobs = responses.flatMap(res => this.getJobRecords(res.data))
+        // 只请求已通过审核(status=1)的职位，不再包含已拒绝(status=2)
+        const res = await jobApi.getJobList({ ...requestBase, status: 1 })
+        let jobs = this.getJobRecords(res.data)
         jobs = Array.from(new Map(jobs.map(this.normalizeJob).map(job => [job.id, job])).values())
 
         // 客户端分类筛选（兜底，Mock API 不处理后端过滤）
@@ -657,6 +654,17 @@ export default {
 
 .job-actions .el-button {
   width: 100%;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #67d2b5, #34d399);
+  border-color: #34d399;
+}
+.job-actions .el-button:hover {
+  background: linear-gradient(135deg, #5bc4a2, #2bbd86);
+  border-color: #2bbd86;
+}
+.job-actions .el-button:active {
+  background: linear-gradient(135deg, #4cb894, #22ad78);
+  border-color: #22ad78;
 }
 
 .job-merchant {

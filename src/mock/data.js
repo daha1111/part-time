@@ -6,7 +6,8 @@ export const mockUsers = [
     phone: '13800138001',
     password: '123456',
     token: 'mock-token-123456',
-    type: 'student'
+    type: 'student',
+    createdAt: '2026-06-16T08:30:00'
   },
   {
     id: 2,
@@ -15,7 +16,8 @@ export const mockUsers = [
     phone: '13800138002',
     password: '123456',
     token: 'mock-token-789012',
-    type: 'student'
+    type: 'student',
+    createdAt: '2026-06-15T14:20:00'
   }
 ]
 
@@ -28,7 +30,8 @@ export const mockMerchants = [
     phone: '13900139002',
     password: '123456',
     token: 'mock-token-merchant-001',
-    type: 'merchant'
+    type: 'merchant',
+    createdAt: '2026-06-15T10:00:00'
   },
   {
     id: 2,
@@ -38,7 +41,8 @@ export const mockMerchants = [
     phone: '13900139006',
     password: '123456',
     token: 'mock-token-merchant-002',
-    type: 'merchant'
+    type: 'merchant',
+    createdAt: '2026-06-14T09:00:00'
   }
 ]
 
@@ -50,7 +54,8 @@ export const mockAdmins = [
     phone: '13800138000',
     password: '123456',
     token: 'mock-token-admin-001',
-    type: 'admin'
+    type: 'admin',
+    createdAt: '2026-05-01T00:00:00'
   }
 ]
 
@@ -69,7 +74,9 @@ export const mockJobs = [
     publishTime: '2026-04-05',
     remaining: 2,
     total: 3,
-    isHot: true
+    isHot: true,
+    status: 1,
+    merchantId: 1
   },
   {
     id: 2,
@@ -82,10 +89,12 @@ export const mockJobs = [
     responsibilities: '整理图书，协助借还书服务',
     publisher: '图书馆管理处',
     publisherPhone: '010-12345678',
-    publishTime: '2026-04-06',
+    publishTime: '2026-06-16',
     remaining: 5,
     total: 5,
-    isHot: false
+    isHot: false,
+    status: 1,
+    merchantId: 1
   },
   {
     id: 3,
@@ -101,7 +110,9 @@ export const mockJobs = [
     publishTime: '2026-04-04',
     remaining: 3,
     total: 4,
-    isHot: true
+    isHot: true,
+    status: 1,
+    merchantId: 1
   },
   {
     id: 4,
@@ -117,7 +128,9 @@ export const mockJobs = [
     publishTime: '2026-04-03',
     remaining: 2,
     total: 3,
-    isHot: true
+    isHot: true,
+    status: 1,
+    merchantId: 2
   },
   {
     id: 5,
@@ -130,10 +143,12 @@ export const mockJobs = [
     responsibilities: '整理快递，协助取件',
     publisher: '快递站负责人',
     publisherPhone: '13900139004',
-    publishTime: '2026-04-06',
+    publishTime: '2026-06-16',
     remaining: 8,
     total: 10,
-    isHot: false
+    isHot: false,
+    status: 1,
+    merchantId: 1
   },
   {
     id: 6,
@@ -149,7 +164,9 @@ export const mockJobs = [
     publishTime: '2026-04-02',
     remaining: 1,
     total: 2,
-    isHot: false
+    isHot: false,
+    status: 1,
+    merchantId: 2
   },
   {
     id: 7,
@@ -165,7 +182,9 @@ export const mockJobs = [
     publishTime: '2026-04-05',
     remaining: 4,
     total: 5,
-    isHot: false
+    isHot: false,
+    status: 1,
+    merchantId: 2
   },
   {
     id: 8,
@@ -181,7 +200,9 @@ export const mockJobs = [
     publishTime: '2026-04-01',
     remaining: 2,
     total: 3,
-    isHot: true
+    isHot: true,
+    status: 3,
+    merchantId: 2
   },
   {
     id: 9,
@@ -194,10 +215,12 @@ export const mockJobs = [
     responsibilities: '协助策划校园活动，现场执行',
     publisher: '校团委',
     publisherPhone: '010-87654321',
-    publishTime: '2026-04-06',
+    publishTime: '2026-06-15',
     remaining: 3,
     total: 4,
-    isHot: false
+    isHot: false,
+    status: 1,
+    merchantId: 1
   },
   {
     id: 10,
@@ -213,7 +236,9 @@ export const mockJobs = [
     publishTime: '2026-04-04',
     remaining: 2,
     total: 2,
-    isHot: false
+    isHot: false,
+    status: 1,
+    merchantId: 1
   },
   {
     id: 11,
@@ -226,10 +251,12 @@ export const mockJobs = [
     responsibilities: '高考数学冲刺辅导，答疑解惑',
     publisher: '刘女士',
     publisherPhone: '13900139009',
-    publishTime: '2026-04-07',
+    publishTime: '2026-06-15',
     remaining: 1,
     total: 1,
-    isHot: true
+    isHot: true,
+    status: 1,
+    merchantId: 1
   },
   {
     id: 12,
@@ -245,7 +272,9 @@ export const mockJobs = [
     publishTime: '2026-04-06',
     remaining: 2,
     total: 3,
-    isHot: false
+    isHot: false,
+    status: 1,
+    merchantId: 2
   },
   {
     id: 13,
@@ -261,7 +290,9 @@ export const mockJobs = [
     publishTime: '2026-04-05',
     remaining: 6,
     total: 8,
-    isHot: false
+    isHot: false,
+    status: 1,
+    merchantId: 1
   },
   {
     id: 14,
@@ -274,10 +305,12 @@ export const mockJobs = [
     responsibilities: '点餐送餐、桌面清洁、顾客接待',
     publisher: '西贝莜面村',
     publisherPhone: '13900139010',
-    publishTime: '2026-04-06',
+    publishTime: '2026-06-14',
     remaining: 5,
     total: 10,
-    isHot: false
+    isHot: false,
+    status: 1,
+    merchantId: 2
   },
   {
     id: 15,
@@ -293,7 +326,9 @@ export const mockJobs = [
     publishTime: '2026-04-04',
     remaining: 10,
     total: 15,
-    isHot: false
+    isHot: false,
+    status: 1,
+    merchantId: 2
   },
   {
     id: 16,
@@ -309,7 +344,9 @@ export const mockJobs = [
     publishTime: '2026-04-03',
     remaining: 3,
     total: 4,
-    isHot: true
+    isHot: true,
+    status: 0,
+    merchantId: 2
   },
   {
     id: 17,
@@ -325,7 +362,9 @@ export const mockJobs = [
     publishTime: '2026-04-02',
     remaining: 5,
     total: 8,
-    isHot: false
+    isHot: false,
+    status: 0,
+    merchantId: 2
   },
   {
     id: 18,
@@ -341,7 +380,10 @@ export const mockJobs = [
     publishTime: '2026-04-05',
     remaining: 2,
     total: 3,
-    isHot: false
+    isHot: false,
+    status: 2,
+    merchantId: 2,
+    rejectReason: '资质证明材料不清晰，请重新提交'
   },
   {
     id: 19,
@@ -354,10 +396,12 @@ export const mockJobs = [
     responsibilities: '校园内外卖配送，准时送达',
     publisher: '美团外卖',
     publisherPhone: '13900139015',
-    publishTime: '2026-04-07',
+    publishTime: '2026-06-14',
     remaining: 15,
     total: 20,
-    isHot: false
+    isHot: false,
+    status: 1,
+    merchantId: 2
   },
   {
     id: 20,
@@ -373,7 +417,9 @@ export const mockJobs = [
     publishTime: '2026-04-01',
     remaining: 2,
     total: 3,
-    isHot: true
+    isHot: true,
+    status: 1,
+    merchantId: 2
   },
   {
     id: 21,
@@ -389,7 +435,9 @@ export const mockJobs = [
     publishTime: '2026-04-06',
     remaining: 2,
     total: 3,
-    isHot: false
+    isHot: false,
+    status: 1,
+    merchantId: 2
   },
   {
     id: 22,
@@ -402,10 +450,12 @@ export const mockJobs = [
     responsibilities: '展会现场引导，接待服务',
     publisher: '北京国际会展中心',
     publisherPhone: '13900139018',
-    publishTime: '2026-04-05',
+    publishTime: '2026-06-13',
     remaining: 8,
     total: 12,
-    isHot: false
+    isHot: false,
+    status: 1,
+    merchantId: 2
   },
   {
     id: 23,
@@ -421,7 +471,9 @@ export const mockJobs = [
     publishTime: '2026-04-04',
     remaining: 10,
     total: 15,
-    isHot: false
+    isHot: false,
+    status: 1,
+    merchantId: 2
   },
   {
     id: 24,
@@ -437,7 +489,9 @@ export const mockJobs = [
     publishTime: '2026-04-03',
     remaining: 20,
     total: 30,
-    isHot: false
+    isHot: false,
+    status: 0,
+    merchantId: 2
   },
   {
     id: 25,
@@ -453,7 +507,9 @@ export const mockJobs = [
     publishTime: '2026-04-02',
     remaining: 1,
     total: 2,
-    isHot: false
+    isHot: false,
+    status: 1,
+    merchantId: 2
   },
   {
     id: 26,
@@ -466,10 +522,12 @@ export const mockJobs = [
     responsibilities: '帮厨工作，餐具清洁',
     publisher: '学校后勤集团',
     publisherPhone: '010-12345681',
-    publishTime: '2026-04-06',
+    publishTime: '2026-06-12',
     remaining: 4,
     total: 6,
-    isHot: false
+    isHot: false,
+    status: 1,
+    merchantId: 1
   },
   {
     id: 27,
@@ -485,7 +543,9 @@ export const mockJobs = [
     publishTime: '2026-04-01',
     remaining: 2,
     total: 3,
-    isHot: true
+    isHot: true,
+    status: 1,
+    merchantId: 2
   },
   {
     id: 28,
@@ -498,10 +558,12 @@ export const mockJobs = [
     responsibilities: '接送学生，辅导作业',
     publisher: '学而思培优',
     publisherPhone: '13900139023',
-    publishTime: '2026-04-05',
+    publishTime: '2026-06-11',
     remaining: 5,
     total: 8,
-    isHot: false
+    isHot: false,
+    status: 1,
+    merchantId: 1
   },
   {
     id: 29,
@@ -517,7 +579,9 @@ export const mockJobs = [
     publishTime: '2026-04-04',
     remaining: 3,
     total: 5,
-    isHot: false
+    isHot: false,
+    status: 1,
+    merchantId: 2
   },
   {
     id: 30,
@@ -530,10 +594,12 @@ export const mockJobs = [
     responsibilities: '资料整理、来访接待、数据录入',
     publisher: '网易公司',
     publisherPhone: '13900139025',
-    publishTime: '2026-04-03',
+    publishTime: '2026-06-10',
     remaining: 3,
     total: 4,
-    isHot: true
+    isHot: true,
+    status: 1,
+    merchantId: 2
   }
 ]
 
@@ -566,7 +632,7 @@ export const mockBookings = [
     merchantName: '小红书',
     salary: '2500元/月',
     createTime: '2026-04-04 09:15:00',
-    status: 3
+    status: 2
   },
   {
     id: 4,

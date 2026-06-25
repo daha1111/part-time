@@ -3,7 +3,8 @@
     <div class="navbar-container">
       <div class="navbar-left">
         <div class="logo" @click="goHome">
-          <span>校园兼职平台</span>
+          <span class="logo-icon">🎓</span>
+          <span>校园兼职</span>
         </div>
       </div>
       
@@ -58,7 +59,7 @@
           </el-dropdown>
         </template>
         <template v-else>
-          <el-button type="text" @click="goLogin">登录</el-button>
+          <el-button type="primary" @click="goLogin">登录</el-button>
           <el-button type="primary" @click="goRegister">注册</el-button>
         </template>
       </div>
@@ -205,8 +206,8 @@ export default {
 
 <style scoped>
 .navbar {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  background: linear-gradient(135deg, #67d2b5 0%, #4cc9a0 50%, #34d399 100%);
+  box-shadow: 0 2px 16px rgba(103, 210, 181, 0.2);
   position: sticky;
   top: 0;
   z-index: 1000;
@@ -216,20 +217,25 @@ export default {
   max-width: 1400px;
   margin: 0 auto;
   padding: 0 20px;
-  height: 60px;
+  height: 56px;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
 .navbar-left .logo {
-  font-size: 24px;
-  font-weight: bold;
+  font-size: 20px;
+  font-weight: 700;
   color: #fff;
   cursor: pointer;
   display: flex;
   align-items: center;
-  min-width: 200px;
+  gap: 6px;
+  min-width: 160px;
+  letter-spacing: 1px;
+}
+.logo-icon {
+  font-size: 22px;
 }
 
 .navbar-center {
@@ -252,9 +258,9 @@ export default {
   left: 0;
   right: 0;
   background: #fff;
-  border-radius: 4px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  margin-top: 4px;
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  margin-top: 6px;
   max-height: 400px;
   overflow-y: auto;
   z-index: 1001;
@@ -268,6 +274,8 @@ export default {
   gap: 12px;
   transition: background-color 0.2s;
   border-bottom: 1px solid #f0f0f0;
+  color: #475569;
+  font-size: 14px;
 }
 
 .suggestion-item:last-child {
@@ -275,55 +283,55 @@ export default {
 }
 
 .suggestion-item:hover {
-  background-color: #f5f7fa;
+  background-color: #f0fdf4;
 }
 
 .suggestion-item.keyword {
-  background-color: #f0f9ff;
-  color: #409EFF;
+  background-color: #ecfdf5;
+  color: #0f766e;
 }
 
 .suggestion-item.keyword:hover {
-  background-color: #e6f7ff;
+  background-color: #d1fae5;
 }
 
 .suggestion-item i {
-  font-size: 16px;
-  color: #909399;
+  font-size: 15px;
+  color: #94a3b8;
 }
 
 .suggestion-item.keyword i {
-  color: #409EFF;
+  color: #0f766e;
 }
 
 .suggestion-item.job i {
-  color: #67C23A;
+  color: #34d399;
 }
 
 .suggestion-text {
   flex: 1;
   font-size: 14px;
-  color: #606266;
+  color: #475569;
 }
 
 .suggestion-salary {
   font-size: 13px;
-  color: #E6A23C;
-  font-weight: 500;
+  color: #f59e0b;
+  font-weight: 600;
 }
 
 .suggestion-empty {
   padding: 20px;
   text-align: center;
-  color: #909399;
+  color: #94a3b8;
   font-size: 14px;
 }
 
 .navbar-right {
   display: flex;
   align-items: center;
-  gap: 15px;
-  min-width: 200px;
+  gap: 12px;
+  min-width: 180px;
   justify-content: flex-end;
 }
 
@@ -332,14 +340,15 @@ export default {
   cursor: pointer;
   display: flex;
   align-items: center;
-  font-size: 16px;
-  padding: 8px 15px;
-  border-radius: 4px;
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 20px;
   transition: background-color 0.3s;
+  font-weight: 500;
 }
 
 .user-info:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.15);
 }
 
 @media (max-width: 768px) {
@@ -348,16 +357,16 @@ export default {
   }
   
   .navbar-left .logo {
-    font-size: 18px;
-    min-width: 120px;
+    font-size: 16px;
+    min-width: 100px;
   }
   
   .navbar-center {
-    margin: 0 20px;
+    margin: 0 10px;
   }
   
   .navbar-right {
-    min-width: 150px;
+    min-width: 120px;
   }
 }
 </style>

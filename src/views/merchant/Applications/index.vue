@@ -3,9 +3,15 @@
     <MerchantNavbar />
     
     <div class="applications-container">
-      <div class="applications-header">
-        <h2>查看申请</h2>
-        <p>管理学生的兼职申请</p>
+      <!-- 欢迎区头部 -->
+      <div class="page-welcome">
+        <div class="welcome-left">
+          <h2 class="page-title">查看申请</h2>
+          <p class="page-subtitle">管理学生的兼职申请</p>
+        </div>
+        <div class="welcome-right">
+          <span class="total-badge">共 {{ total }} 条申请</span>
+        </div>
       </div>
       
       <div class="applications-content">
@@ -15,6 +21,7 @@
             <el-option label="待处理" :value="1" />
             <el-option label="已录用" :value="2" />
             <el-option label="已拒绝" :value="3" />
+            <el-option label="已取消" :value="4" />
           </el-select>
           <el-input
             v-model="searchKeyword"
@@ -23,7 +30,7 @@
             size="large"
             style="width: 300px; margin-left: 10px;"
           />
-          <el-button type="primary" size="large" @click="handleSearch" style="margin-left: 10px;">
+          <el-button class="btn-search" size="large" @click="handleSearch" style="margin-left: 10px;">
             搜索
           </el-button>
         </div>
@@ -33,7 +40,7 @@
           <el-table-column label="兼职名称" min-width="200">
             <template slot-scope="scope">
               {{ scope.row.jobTitle }}
-              <el-tag v-if="scope.row.jobStatus === 3" type="danger" size="mini" style="margin-left: 4px;">已下架</el-tag>
+              <span v-if="scope.row.jobStatus === 3" class="inline-tag tag-offline">已下架</span>
             </template>
           </el-table-column>
           <el-table-column prop="applicantName" label="申请人" width="100" />
@@ -46,32 +53,21 @@
           </el-table-column>
           <el-table-column prop="status" label="状态" width="100">
             <template slot-scope="scope">
-              <el-tag v-if="scope.row.status === 1" type="warning">待处理</el-tag>
-              <el-tag v-else-if="scope.row.status === 2" type="success">已录用</el-tag>
-              <el-tag v-else-if="scope.row.status === 3" type="danger">已拒绝</el-tag>
+              <span v-if="scope.row.status === 1" class="tag tag-pending">待处理</span>
+              <span v-else-if="scope.row.status === 2" class="tag tag-approved">已录用</span>
+              <span v-else-if="scope.row.status === 3" class="tag tag-rejected">已拒绝</span>
+              <span v-else-if="scope.row.status === 4" class="tag tag-cancelled">已取消</span>
             </template>
           </el-table-column>
           <el-table-column label="操作" width="320">
             <template slot-scope="scope">
               <template v-if="scope.row.jobStatus === 3">
-                <el-tag type="danger" size="small">兼职已下架</el-tag>
+                <span class="text-danger">兼职已下架</span>
               </template>
               <template v-else>
-                <el-button type="success" size="small" @click="viewResume(scope.row)">
-                  查看简历
-                </el-button>
-                <el-button type="primary" size="small" @click="viewApplicationDetail(scope.row)">
-                  详情
-                </el-button>
-                <el-button v-if="scope.row.status === 1" type="success" size="small" plain @click="approveApplication(scope.row.id)">
-                  通过
-                </el-button>
-                <el-button v-if="scope.row.status === 1" type="danger" size="small" plain @click="rejectApplication(scope.row.id)">
-                  不通过
-                </el-button>
-                <el-button type="danger" size="small" plain @click="reportStudent(scope.row)">
-                  举报
-                </el-button>
+                <el-button class="btn-sm-outline" size="small" @click="viewResume(scope.row)">查看简历</el-button>
+                <el-button class="btn-sm-outline" size="small" @click="viewApplicationDetail(scope.row)">详情</el-button>
+                <el-button class="btn-sm-danger" size="small" @click="reportStudent(scope.row)">举报</el-button>
               </template>
             </template>
           </el-table-column>
@@ -89,7 +85,8 @@
       </div>
     </div>
 
-    <el-dialog title="申请详情" :visible.sync="detailVisible" width="620px">
+    <!-- 申请详情弹窗 -->
+    <el-dialog title="申请详情" :visible.sync="detailVisible" width="560px" :close-on-click-modal="false">
       <div v-if="currentApplication" class="detail-panel">
         <div class="detail-row">
           <span class="label">兼职名称：</span>
@@ -118,41 +115,38 @@
       </div>
 
       <span slot="footer" class="dialog-footer">
-        <el-button @click="detailVisible = false">关闭</el-button>
+        <el-button class="btn-cancel" @click="detailVisible = false">关闭</el-button>
         <template v-if="currentApplication && currentApplication.jobStatus === 3">
-          <el-tag type="danger" size="small">兼职已下架，无法操作</el-tag>
+          <span class="text-danger">兼职已下架，无法操作</span>
         </template>
         <template v-else-if="currentApplication && currentApplication.status === 1">
-          <el-button
-            type="danger"
-            @click="rejectApplication(currentApplication.id)"
-          >
-            不通过
-          </el-button>
-          <el-button
-            type="primary"
-            @click="approveApplication(currentApplication.id)"
-          >
-            通过
-          </el-button>
+          <el-button class="btn-reject" @click="rejectApplication(currentApplication.id)">不录用</el-button>
+          <el-button class="btn-approve" @click="approveApplication(currentApplication.id)">录用</el-button>
+        </template>
+        <template v-else-if="currentApplication && currentApplication.status === 2">
+          <el-button class="btn-warning" @click="cancelHire(currentApplication.id)">取消录用</el-button>
+        </template>
+        <template v-else-if="currentApplication && currentApplication.status === 3">
+          <el-button class="btn-approve" @click="approveApplication(currentApplication.id)">重新录用</el-button>
         </template>
       </span>
     </el-dialog>
 
-    <el-dialog title="学生简历" :visible.sync="resumeVisible" width="680px">
+    <!-- 学生简历弹窗 -->
+    <el-dialog title="学生简历" :visible.sync="resumeVisible" width="620px" :close-on-click-modal="false">
       <div v-loading="resumeLoading">
         <div v-if="currentResume" class="resume-panel">
           <div class="resume-title">
             <h3>{{ currentResume.name || '未填写姓名' }}</h3>
-            <span>{{ getGenderText(currentResume.gender) }}</span>
+            <span class="resume-gender">{{ getGenderText(currentResume.gender) }}</span>
           </div>
           <div class="resume-grid">
-            <div><span class="label">电话：</span>{{ currentResume.phone || '-' }}</div>
-            <div><span class="label">邮箱：</span>{{ currentResume.email || '-' }}</div>
-            <div><span class="label">学校：</span>{{ currentResume.school || '-' }}</div>
-            <div><span class="label">专业：</span>{{ currentResume.major || '-' }}</div>
-            <div><span class="label">学历：</span>{{ currentResume.education || '-' }}</div>
-            <div><span class="label">毕业年份：</span>{{ currentResume.graduationYear || '-' }}</div>
+            <div class="resume-grid-item"><span class="label">电话：</span>{{ currentResume.phone || '-' }}</div>
+            <div class="resume-grid-item"><span class="label">邮箱：</span>{{ currentResume.email || '-' }}</div>
+            <div class="resume-grid-item"><span class="label">学校：</span>{{ currentResume.school || '-' }}</div>
+            <div class="resume-grid-item"><span class="label">专业：</span>{{ currentResume.major || '-' }}</div>
+            <div class="resume-grid-item"><span class="label">学历：</span>{{ currentResume.education || '-' }}</div>
+            <div class="resume-grid-item"><span class="label">毕业年份：</span>{{ currentResume.graduationYear || '-' }}</div>
           </div>
           <div class="resume-block">
             <h4>技能特长</h4>
@@ -172,13 +166,13 @@
     </el-dialog>
 
     <!-- 举报弹窗 -->
-    <el-dialog title="举报学生" :visible.sync="reportDialogVisible" width="500px">
+    <el-dialog title="举报学生" :visible.sync="reportDialogVisible" width="500px" :close-on-click-modal="false">
       <el-form :model="reportForm" :rules="reportRules" ref="reportForm" label-width="100px">
         <el-form-item label="学生姓名">
-          <div>{{ currentReportStudent?.applicantName || '-' }}</div>
+          <div class="form-readonly">{{ currentReportStudent?.applicantName || '-' }}</div>
         </el-form-item>
         <el-form-item label="举报兼职">
-          <div>{{ currentReportStudent?.jobTitle || '-' }}</div>
+          <div class="form-readonly">{{ currentReportStudent?.jobTitle || '-' }}</div>
         </el-form-item>
         <el-form-item label="举报原因" prop="reason">
           <el-select v-model="reportForm.reason" placeholder="请选择举报原因" style="width: 100%;">
@@ -207,8 +201,8 @@
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button @click="reportDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitReport" :loading="reportLoading">提交举报</el-button>
+        <el-button class="btn-cancel" @click="reportDialogVisible = false">取消</el-button>
+        <el-button class="btn-approve" @click="submitReport" :loading="reportLoading">提交举报</el-button>
       </div>
     </el-dialog>
   </div>
@@ -262,7 +256,7 @@ export default {
         const res = await bookingApi.getReceivedApplications({})
         let applications = res.data?.records || res.data?.list || (Array.isArray(res.data) ? res.data : [])
         applications = applications.map(this.normalizeApplication)
-        
+
         // 筛选状态
         if (this.statusFilter !== null && this.statusFilter !== undefined) {
           applications = applications.filter(a => a.status === this.statusFilter)
@@ -290,7 +284,7 @@ export default {
       }
     },
     getStatusCode(label) {
-      const map = { '已预定': 1, '待处理': 1, '已通过': 2, '已拒绝': 3 }
+      const map = { '已预定': 1, '待处理': 1, '已通过': 2, '已录用': 2, '已拒绝': 3, '已取消': 4, cancelled: 4 }
       return map[label]
     },
     normalizeApplication(app) {
@@ -320,6 +314,24 @@ export default {
         try {
           await bookingApi.updateApplicationStatus(applicationId, 2)
           this.$message.success('申请已通过')
+          this.detailVisible = false
+          this.loadApplications()
+        } catch (error) {
+          this.$message.error('操作失败')
+        }
+      }).catch(() => {
+        // 取消操作
+      })
+    },
+    cancelHire(applicationId) {
+      this.$confirm('确定要取消录用该学生吗？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(async () => {
+        try {
+          await bookingApi.updateApplicationStatus(applicationId, 1)
+          this.$message.success('已取消录用')
           this.detailVisible = false
           this.loadApplications()
         } catch (error) {
@@ -422,40 +434,59 @@ export default {
 <style scoped>
 .merchant-applications {
   min-height: 100vh;
-  background: #f5f7fa;
+  background: #f4f6f9;
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 28px 28px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 .applications-container {
-  max-width: 1400px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 24px 32px;
 }
 
-.applications-header {
-  background: #fff;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-  margin-bottom: 20px;
+/* ========== 页面欢迎区 ========== */
+.page-welcome {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
 }
 
-.applications-header h2 {
-  margin: 0 0 10px 0;
-  color: #2c3e50;
+.page-title {
+  margin: 0 0 4px 0;
+  color: #1e3a5f;
+  font-size: 22px;
+  font-weight: 600;
 }
 
-.applications-header p {
+.page-subtitle {
   margin: 0;
-  color: #606266;
+  color: #94a3b8;
+  font-size: 13px;
 }
 
+.total-badge {
+  font-size: 12px;
+  color: #6B95A8;
+  background: rgba(107, 149, 168, 0.08);
+  padding: 5px 14px;
+  border-radius: 12px;
+  font-weight: 500;
+  border: 1px solid #e2e8f0;
+}
+
+/* ========== 主内容卡片 ========== */
 .applications-content {
-  background: #fff;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  background: #FFFFFF;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px 24px;
 }
 
+/* ========== 筛选区 ========== */
 .application-filter {
   display: flex;
   align-items: center;
@@ -464,15 +495,391 @@ export default {
   gap: 10px;
 }
 
+.application-filter ::v-deep .el-input__inner {
+  border-color: #D0D5DD;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.application-filter ::v-deep .el-input__inner:hover {
+  border-color: #8C9BA8;
+}
+
+.application-filter ::v-deep .el-input__inner:focus,
+.application-filter ::v-deep .el-input.is-focus .el-input__inner {
+  border-color: #6B95A8;
+}
+
+.application-filter ::v-deep .el-select .el-input__inner {
+  border-color: #D0D5DD;
+}
+
+.btn-search {
+  background: linear-gradient(135deg, #1e3a5f, #ff8c42) !important;
+  border: none !important;
+  color: #FFFFFF !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  padding: 10px 24px !important;
+  border-radius: 6px !important;
+  box-shadow: 0 2px 8px rgba(255, 140, 66, 0.25) !important;
+}
+
+.btn-search:hover {
+  background: linear-gradient(135deg, #1e3a5f, #e67a30) !important;
+  box-shadow: 0 4px 12px rgba(255, 140, 66, 0.35) !important;
+  transform: translateY(-1px);
+}
+
+/* ========== 自定义状态标签 ========== */
+.tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.tag-pending {
+  background: rgba(232, 122, 62, 0.1);
+  color: #E87A3E;
+}
+
+.tag-approved {
+  background: rgba(82, 196, 26, 0.1);
+  color: #389E0D;
+}
+
+.tag-rejected {
+  background: rgba(255, 77, 79, 0.08);
+  color: #CF1322;
+}
+
+.tag-cancelled {
+  background: rgba(140, 155, 168, 0.1);
+  color: #5A6B7D;
+}
+
+.inline-tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 8px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.tag-offline {
+  background: rgba(255, 77, 79, 0.08);
+  color: #CF1322;
+}
+
+.text-danger {
+  font-size: 12px;
+  color: #CF1322;
+}
+
+/* ========== 表格按钮 ========== */
+.btn-sm-outline {
+  border: 1px solid #D0D5DD !important;
+  color: #5A6B7D !important;
+  background: #FFFFFF !important;
+  font-size: 12px !important;
+  padding: 5px 12px !important;
+  border-radius: 5px !important;
+  font-weight: 400 !important;
+  transition: all 0.2s;
+}
+
+.btn-sm-outline:hover {
+  border-color: #6B95A8 !important;
+  color: #6B95A8 !important;
+}
+
+.btn-sm-approve {
+  background: linear-gradient(135deg, #1e3a5f, #ff8c42) !important;
+  border: none !important;
+  color: #FFFFFF !important;
+  font-size: 12px !important;
+  padding: 5px 12px !important;
+  border-radius: 5px !important;
+  font-weight: 400 !important;
+  box-shadow: 0 2px 6px rgba(255, 140, 66, 0.2) !important;
+}
+
+.btn-sm-approve:hover {
+  background: linear-gradient(135deg, #1e3a5f, #e67a30) !important;
+  box-shadow: 0 3px 10px rgba(255, 140, 66, 0.3) !important;
+}
+
+.btn-sm-reject {
+  border: 1px solid #D0D5DD !important;
+  color: #8C9BA8 !important;
+  background: #FFFFFF !important;
+  font-size: 12px !important;
+  padding: 5px 12px !important;
+  border-radius: 5px !important;
+  font-weight: 400 !important;
+}
+
+.btn-sm-reject:hover {
+  border-color: #FF4D4F !important;
+  color: #FF4D4F !important;
+}
+
+.btn-sm-danger {
+  border: 1px solid #FFD9D9 !important;
+  color: #CF1322 !important;
+  background: #FFFFFF !important;
+  font-size: 12px !important;
+  padding: 5px 12px !important;
+  border-radius: 5px !important;
+  font-weight: 400 !important;
+}
+
+.btn-sm-danger:hover {
+  border-color: #FF4D4F !important;
+  background: #FFF2F0 !important;
+}
+
+/* ========== 表格覆盖 ========== */
+.applications-content ::v-deep .el-table th.el-table__cell {
+  background: #F8F9FB;
+  color: #475569;
+  font-weight: 500;
+  font-size: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.applications-content ::v-deep .el-table td.el-table__cell {
+  color: #1e3a5f;
+  font-size: 13px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.applications-content ::v-deep .el-table__body tr:hover > td {
+  background: #F8F9FB;
+}
+
+.applications-content ::v-deep .el-table::before {
+  background-color: transparent;
+}
+
+/* ========== 分页 ========== */
 .pagination {
   display: flex;
   justify-content: center;
-  margin-top: 20px;
+  margin-top: 24px;
 }
 
+/* ========== 对话框覆盖 ========== */
+.merchant-applications ::v-deep .el-dialog {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.merchant-applications ::v-deep .el-dialog__header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid #EAECF0;
+}
+
+.merchant-applications ::v-deep .el-dialog__title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e3a5f;
+}
+
+.merchant-applications ::v-deep .el-dialog__body {
+  padding: 24px;
+}
+
+.merchant-applications ::v-deep .el-dialog__footer {
+  padding: 16px 24px;
+  border-top: 1px solid #EAECF0;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  align-items: center;
+}
+
+.btn-cancel {
+  border: 1px solid #D0D5DD !important;
+  color: #5A6B7D !important;
+  background: #FFFFFF !important;
+  border-radius: 6px !important;
+  font-weight: 400 !important;
+}
+
+.btn-cancel:hover {
+  border-color: #8C9BA8 !important;
+  color: #1B2A4A !important;
+}
+
+.btn-approve {
+  background: linear-gradient(135deg, #1e3a5f, #ff8c42) !important;
+  border: none !important;
+  color: #FFFFFF !important;
+  border-radius: 6px !important;
+  font-weight: 500 !important;
+  box-shadow: 0 2px 6px rgba(255, 140, 66, 0.2) !important;
+}
+
+.btn-approve:hover {
+  background: linear-gradient(135deg, #1e3a5f, #e67a30) !important;
+  box-shadow: 0 3px 10px rgba(255, 140, 66, 0.3) !important;
+}
+
+.btn-reject {
+  border: 1px solid #FFD9D9 !important;
+  color: #CF1322 !important;
+  background: #FFFFFF !important;
+  border-radius: 6px !important;
+  font-weight: 400 !important;
+}
+
+.btn-reject:hover {
+  border-color: #FF4D4F !important;
+  background: #FFF2F0 !important;
+}
+
+.btn-warning {
+  border: 1px solid #E8A300 !important;
+  color: #AD7A00 !important;
+  background: #FFFFFF !important;
+  border-radius: 6px !important;
+  font-weight: 400 !important;
+}
+
+.btn-warning:hover {
+  border-color: #D49400 !important;
+  background: #FFFBE6 !important;
+}
+
+/* 弹窗内表单 */
+.merchant-applications ::v-deep .el-dialog .el-input__inner,
+.merchant-applications ::v-deep .el-dialog .el-textarea__inner {
+  border-color: #D0D5DD;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.merchant-applications ::v-deep .el-dialog .el-form-item__label {
+  color: #5A6B7D;
+  font-weight: 500;
+}
+
+.form-readonly {
+  font-size: 13px;
+  color: #1e3a5f;
+}
+
+/* ========== 详情面板 ========== */
+.detail-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-row {
+  display: flex;
+  align-items: flex-start;
+  font-size: 13px;
+}
+
+.detail-row .label {
+  color: #94a3b8;
+  flex-shrink: 0;
+  min-width: 90px;
+}
+
+.detail-row span:last-child {
+  color: #1e3a5f;
+}
+
+/* ========== 简历面板 ========== */
+.resume-panel {
+  padding: 0;
+}
+
+.resume-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #EAECF0;
+}
+
+.resume-title h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e3a5f;
+  margin: 0;
+}
+
+.resume-gender {
+  font-size: 12px;
+  color: #6B95A8;
+  background: rgba(107, 149, 168, 0.08);
+  padding: 2px 10px;
+  border-radius: 10px;
+}
+
+.resume-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.resume-grid-item {
+  font-size: 13px;
+  color: #1B2A4A;
+}
+
+.resume-grid-item .label {
+  color: #8C9BA8;
+}
+
+.resume-block {
+  margin-bottom: 14px;
+}
+
+.resume-block h4 {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1B2A4A;
+  margin: 0 0 6px 0;
+}
+
+.resume-block p {
+  font-size: 13px;
+  color: #5A6B7D;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.empty-resume {
+  text-align: center;
+  color: #8C9BA8;
+  font-size: 13px;
+  padding: 32px 0;
+}
+
+/* ========== 响应式 ========== */
 @media (max-width: 768px) {
   .applications-container {
-    padding: 10px;
+    padding: 16px;
+  }
+  
+  .page-welcome {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
   }
   
   .applications-content {
@@ -491,6 +898,10 @@ export default {
   
   .application-filter .el-button {
     margin-left: 0 !important;
+  }
+
+  .resume-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>

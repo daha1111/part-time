@@ -1,5 +1,18 @@
 <template>
   <div class="admin-system-settings">
+    <div class="particles-bg">
+      <div class="grid-overlay"></div>
+      <div class="particle p1"></div>
+      <div class="particle p2"></div>
+      <div class="particle p3"></div>
+      <div class="particle p4"></div>
+      <div class="particle p5"></div>
+      <div class="particle p6"></div>
+      <div class="glow-orb glow-1"></div>
+      <div class="glow-orb glow-2"></div>
+      <div class="glow-orb glow-3"></div>
+      <div class="scanline"></div>
+    </div>
     <AdminNavbar />
     <div class="content">
       <div class="page-header">
@@ -21,7 +34,7 @@
               <el-input v-model="passwordForm.confirmPassword" type="password" placeholder="请确认新密码" />
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" @click="submitPasswordForm">提交</el-button>
+              <el-button type="primary" :loading="passwordLoading" @click="submitPasswordForm">提交</el-button>
               <el-button @click="resetPasswordForm">重置</el-button>
             </el-form-item>
           </el-form>
@@ -34,21 +47,21 @@
               <i class="el-icon-plus"></i> 添加轮播图
             </el-button>
             <el-table :data="carousels" v-loading="carouselLoading" style="width: 100%;">
-              <el-table-column prop="id" label="ID" width="80" />
-              <el-table-column label="图片" width="150">
+              <el-table-column prop="id" label="ID" />
+              <el-table-column label="图片">
                 <template slot-scope="scope">
                   <el-image :src="scope.row.image" fit="cover" style="width: 100px; height: 60px;" :preview-src-list="[scope.row.image]"></el-image>
                 </template>
               </el-table-column>
               <el-table-column prop="title" label="标题" />
               <el-table-column prop="linkValue" label="链接" />
-              <el-table-column prop="sort" label="排序" width="80" />
-              <el-table-column prop="status" label="状态" width="80">
+              <el-table-column prop="sort" label="排序" />
+              <el-table-column prop="status" label="状态">
                 <template slot-scope="scope">
                   <el-switch v-model="scope.row.status" @change="updateCarouselStatus(scope.row)" />
                 </template>
               </el-table-column>
-              <el-table-column label="操作" width="150" fixed="right">
+              <el-table-column label="操作">
                 <template slot-scope="scope">
                   <el-button size="small" @click="editCarousel(scope.row)">编辑</el-button>
                   <el-button size="small" type="danger" @click="deleteCarousel(scope.row)">删除</el-button>
@@ -97,14 +110,14 @@
               <i class="el-icon-plus"></i> 添加兼职类型
             </el-button>
             <el-table :data="jobTypes" style="width: 100%;">
-              <el-table-column prop="id" label="ID" width="80" />
+              <el-table-column prop="id" label="ID" />
               <el-table-column prop="name" label="类型名称" />
-              <el-table-column prop="status" label="状态" width="80">
+              <el-table-column prop="status" label="状态">
                 <template slot-scope="scope">
                   <el-switch v-model="scope.row.status" @change="updateJobTypeStatus(scope.row)" />
                 </template>
               </el-table-column>
-              <el-table-column label="操作" width="150" fixed="right">
+              <el-table-column label="操作">
                 <template slot-scope="scope">
                   <el-button size="small" @click="editJobType(scope.row)">编辑</el-button>
                   <el-button size="small" type="danger" @click="deleteJobType(scope.row)">删除</el-button>
@@ -120,16 +133,40 @@
 
 <script>
 import AdminNavbar from '@/components/AdminNavbar.vue'
-import { adminApi } from '@/api'
+import { adminApi, userApi } from '@/api'
+import { mapGetters } from 'vuex'
 
 export default {
   name: 'AdminSystemSettings',
   components: {
     AdminNavbar
   },
+  computed: {
+    ...mapGetters('user', ['userInfo', 'userType'])
+  },
   data() {
+    const validateOldPassword = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error('请输入原密码'))
+      } else {
+        callback()
+      }
+    }
+    const validateNewPassword = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error('请输入新密码'))
+      } else if (value.length < 6) {
+        callback(new Error('密码长度不能少于6个字符'))
+      } else if (value === this.passwordForm.oldPassword) {
+        callback(new Error('新密码不能与旧密码相同'))
+      } else {
+        callback()
+      }
+    }
+
     return {
       activeTab: 'password',
+      passwordLoading: false,
       passwordForm: {
         oldPassword: '',
         newPassword: '',
@@ -137,11 +174,10 @@ export default {
       },
       passwordRules: {
         oldPassword: [
-          { required: true, message: '请输入原密码', trigger: 'blur' }
+          { validator: validateOldPassword, trigger: 'blur' }
         ],
         newPassword: [
-          { required: true, message: '请输入新密码', trigger: 'blur' },
-          { min: 6, message: '密码长度不能少于6个字符', trigger: 'blur' }
+          { validator: validateNewPassword, trigger: 'blur' }
         ],
         confirmPassword: [
           { required: true, message: '请确认新密码', trigger: 'blur' },
@@ -188,13 +224,32 @@ export default {
         callback()
       }
     },
-    submitPasswordForm() {
-      this.$refs.passwordForm.validate((valid) => {
-        if (valid) {
-          this.$message.success('密码修改成功')
-          this.resetPasswordForm()
-        } else {
-          return false
+    async submitPasswordForm() {
+      this.$refs.passwordForm.validate(async valid => {
+        if (!valid) return
+        
+        this.passwordLoading = true
+        
+        try {
+          await userApi.updatePassword({
+            userId: this.userInfo.id,
+            oldPassword: this.passwordForm.oldPassword,
+            newPassword: this.passwordForm.newPassword
+          })
+          
+          // 同步更新 Mock 密码映射，确保后端挂了也能用新密码登录
+          const mockKey = `${this.userType}_${this.userInfo.id}`
+          const updatedPasswords = JSON.parse(localStorage.getItem('mockUpdatedPasswords') || '{}')
+          updatedPasswords[mockKey] = this.passwordForm.newPassword
+          localStorage.setItem('mockUpdatedPasswords', JSON.stringify(updatedPasswords))
+          
+          this.$message.success('密码修改成功，请重新登录')
+          this.$store.dispatch('user/logout')
+          this.$router.push('/login')
+        } catch (error) {
+          this.$message.error(error.message || '密码修改失败')
+        } finally {
+          this.passwordLoading = false
         }
       })
     },
@@ -343,38 +398,410 @@ export default {
 <style scoped>
 .admin-system-settings {
   min-height: 100vh;
-  background-color: #f5f7fa;
+  background: linear-gradient(135deg, #0a0718 0%, #120e24 40%, #1a1633 70%, #0f0c29 100%);
+  position: relative;
+  overflow-x: hidden;
 }
+.particles-bg {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+}
+.grid-overlay {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(131,56,236,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(131,56,236,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: gridMove 30s linear infinite;
+}
+@keyframes gridMove { 0% { transform: translate(0,0); } 100% { transform: translate(40px,40px); } }
+.particle {
+  position: absolute; width: 3px; height: 3px; border-radius: 50%;
+  animation: particleDrift 12s linear infinite;
+}
+.p1 { top: 10%; left: 15%; background: #ff006e; box-shadow: 0 0 6px #ff006e; }
+.p2 { top: 25%; right: 20%; background: #00f5d4; box-shadow: 0 0 6px #00f5d4; animation-delay: 2s; }
+.p3 { top: 50%; left: 8%; background: #8338ec; box-shadow: 0 0 6px #8338ec; animation-delay: 4s; }
+.p4 { bottom: 30%; right: 12%; background: #ffbe0b; box-shadow: 0 0 6px #ffbe0b; animation-delay: 6s; }
+.p5 { top: 70%; left: 40%; background: #ff006e; box-shadow: 0 0 6px #ff006e; animation-delay: 3s; }
+.p6 { top: 15%; left: 60%; background: #00f5d4; box-shadow: 0 0 6px #00f5d4; animation-delay: 5s; }
+@keyframes particleDrift {
+  0% { transform: translate(0,0) scale(1); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 0.8; }
+  100% { transform: translate(30px,-50px) scale(0); opacity: 0; }
+}
+.glow-orb {
+  position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.25;
+  animation: orbPulse 6s ease-in-out infinite alternate;
+}
+.glow-1 { top: 5%; left: 10%; width: 400px; height: 400px; background: rgba(255,0,110,0.15); }
+.glow-2 { bottom: 5%; right: 10%; width: 350px; height: 350px; background: rgba(131,56,236,0.12); animation-delay: 2s; }
+.glow-3 { top: 50%; left: 50%; width: 300px; height: 300px; background: rgba(0,245,212,0.08); animation-delay: 4s; }
+@keyframes orbPulse { 0% { transform: scale(1); opacity: 0.2; } 100% { transform: scale(1.2); opacity: 0.35; } }
+
+.scanline {
+  position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.008) 2px, rgba(255,255,255,0.008) 4px);
+  animation: scanlineMove 8s linear infinite;
+}
+@keyframes scanlineMove { 0% { background-position: 0 0; } 100% { background-position: 0 8px; } }
 
 .content {
-  padding: 20px;
+  padding: 24px 32px;
+  position: relative;
+  z-index: 1;
 }
 
 .page-header {
-  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 16px 24px;
+  background: rgba(35, 32, 55, 0.55);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  box-shadow:
+    0 4px 24px rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
-
 .page-header h2 {
   margin: 0;
   font-size: 24px;
-  color: #303133;
+  font-weight: 700;
+  background: linear-gradient(135deg, #d4c0f0, #b8a0e0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 2px;
+  text-shadow: 0 0 30px rgba(180, 140, 240, 0.15);
 }
 
 .carousel-section,
 .job-type-section {
-  background: #fff;
+  position: relative;
+  background: rgba(25, 22, 48, 0.65);
+  backdrop-filter: blur(24px);
   padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: all 0.3s;
+  overflow: hidden;
+  box-shadow:
+    0 0 20px rgba(255, 0, 110, 0.03),
+    0 0 40px rgba(0, 245, 212, 0.02),
+    inset 0 0 20px rgba(0, 245, 212, 0.01);
+}
+.carousel-section::before,
+.job-type-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg,
+    transparent,
+    rgba(255, 0, 110, 0.2) 15%,
+    rgba(131, 56, 236, 0.4) 50%,
+    rgba(0, 245, 212, 0.2) 85%,
+    transparent
+  );
+  box-shadow:
+    0 0 8px rgba(255, 0, 110, 0.08),
+    0 0 16px rgba(131, 56, 236, 0.06);
+  pointer-events: none;
+}
+.carousel-section:hover,
+.job-type-section:hover {
+  border-color: rgba(131, 56, 236, 0.25);
+  box-shadow:
+    0 8px 32px rgba(131, 56, 236, 0.06),
+    0 0 20px rgba(255, 0, 110, 0.05);
+  transform: translateY(-1px);
 }
 
 @media (max-width: 768px) {
   .admin-system-settings {
     flex-direction: column;
   }
-  
+
   .content {
     margin-left: 0;
+  }
+}
+
+/* ========== 霓虹风格 Element UI 覆盖 ========== */
+.admin-system-settings ::v-deep .el-button--primary {
+  background: linear-gradient(135deg, #ff006e, #8338ec) !important;
+  border: none !important;
+  border-radius: 8px !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+  box-shadow: 0 0 20px rgba(255, 0, 110, 0.2) !important;
+  transition: all 0.3s !important;
+}
+.admin-system-settings ::v-deep .el-button--primary:hover {
+  box-shadow: 0 0 35px rgba(255, 0, 110, 0.4) !important;
+  transform: translateY(-2px);
+}
+.admin-system-settings ::v-deep .el-button--default {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 8px !important;
+  color: rgba(255, 255, 255, 0.6) !important;
+  transition: all 0.3s !important;
+}
+.admin-system-settings ::v-deep .el-button--default:hover {
+  border-color: rgba(255, 0, 110, 0.4) !important;
+  color: #fff !important;
+}
+.admin-system-settings ::v-deep .el-button--danger {
+  background: linear-gradient(135deg, #ff006e, #dc2626) !important;
+  border: none !important;
+  border-radius: 8px !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+  box-shadow: 0 0 20px rgba(255, 0, 110, 0.2) !important;
+}
+.admin-system-settings ::v-deep .el-button--danger:hover {
+  box-shadow: 0 0 35px rgba(255, 0, 110, 0.4) !important;
+}
+.admin-system-settings ::v-deep .el-table {
+  background: transparent !important;
+  color: #c4b8dc !important;
+  border-radius: 12px;
+  overflow: visible;
+}
+.admin-system-settings ::v-deep .el-table th.el-table__cell {
+  background: rgba(42, 38, 62, 0.7) !important;
+  color: #d0c4e8 !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  border-bottom: none !important;
+  letter-spacing: 0.5px;
+  padding: 14px 16px !important;
+  position: relative !important;
+  backdrop-filter: blur(4px);
+  transition: background 0.25s ease;
+}
+.admin-system-settings ::v-deep .el-table thead {
+  position: relative;
+}
+.admin-system-settings ::v-deep .el-table thead::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: rgba(131, 56, 236, 0.25);
+  pointer-events: none;
+  z-index: 2;
+}
+.admin-system-settings ::v-deep .el-table td.el-table__cell {
+  background: transparent !important;
+  color: #b8acd0 !important;
+  border-bottom: none !important;
+  font-size: 13px !important;
+  padding: 16px 16px !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.admin-system-settings ::v-deep .el-table td.el-table__cell:first-child {
+  padding-left: 20px !important;
+}
+.admin-system-settings ::v-deep .el-table .el-table__body {
+  border-collapse: separate;
+  border-spacing: 0 8px;
+}
+.admin-system-settings ::v-deep .el-table .el-table__body tr.el-table__row {
+  background: transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02);
+}
+.admin-system-settings ::v-deep .el-table .el-table__body tr.el-table__row td.el-table__cell {
+  background: transparent !important;
+}
+.admin-system-settings ::v-deep .el-table .el-table__body tr.el-table__row:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 4px 20px rgba(131, 56, 236, 0.10),
+    0 0 40px rgba(131, 56, 236, 0.04),
+    0 0 0 1px rgba(131, 56, 236, 0.08);
+}
+.admin-system-settings ::v-deep .el-table .el-table__body tr.el-table__row:hover td.el-table__cell {
+  background: rgba(131, 56, 236, 0.03) !important;
+  cursor: pointer;
+}
+.admin-system-settings ::v-deep .el-table .el-table__body tr.el-table__row td.el-table__cell:first-child {
+  border-radius: 10px 0 0 10px;
+}
+.admin-system-settings ::v-deep .el-table .el-table__body tr.el-table__row td.el-table__cell:last-child {
+  border-radius: 0 10px 10px 0;
+}
+.admin-system-settings ::v-deep .el-table .el-table__body tr.el-table__row--striped td {
+  background: transparent !important;
+}
+.admin-system-settings ::v-deep .el-table::before {
+  background: transparent !important;
+}
+.admin-system-settings ::v-deep .el-table__empty-text {
+  color: #5c4f7a !important;
+}
+.admin-system-settings ::v-deep .el-table__body-wrapper {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(131, 56, 236, 0.15) transparent;
+  margin-top: 0;
+}
+.admin-system-settings ::v-deep .el-table__body-wrapper::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+.admin-system-settings ::v-deep .el-table__body-wrapper::-webkit-scrollbar-track {
+  background: transparent;
+}
+.admin-system-settings ::v-deep .el-table__body-wrapper::-webkit-scrollbar-thumb {
+  background: rgba(131, 56, 236, 0.2);
+  border-radius: 4px;
+}
+.admin-system-settings ::v-deep .el-input__inner {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 8px !important;
+  color: #fff !important;
+}
+.admin-system-settings ::v-deep .el-input__inner:focus {
+  border-color: rgba(255, 0, 110, 0.4) !important;
+  box-shadow: 0 0 15px rgba(255, 0, 110, 0.08) !important;
+}
+.admin-system-settings ::v-deep .el-input__inner::placeholder {
+  color: rgba(255, 255, 255, 0.2) !important;
+}
+.admin-system-settings ::v-deep .el-textarea__inner {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 8px !important;
+  color: #fff !important;
+}
+.admin-system-settings ::v-deep .el-textarea__inner:focus {
+  border-color: rgba(255, 0, 110, 0.4) !important;
+  box-shadow: 0 0 15px rgba(255, 0, 110, 0.08) !important;
+}
+.admin-system-settings ::v-deep .el-textarea__inner::placeholder {
+  color: rgba(255, 255, 255, 0.2) !important;
+}
+.admin-system-settings ::v-deep .el-select .el-input__inner {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+.admin-system-settings ::v-deep .el-dialog {
+  background: rgba(15, 15, 25, 0.95) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5) !important;
+}
+.admin-system-settings ::v-deep .el-dialog__title {
+  color: #fff !important;
+}
+.admin-system-settings ::v-deep .el-dialog__header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+.admin-system-settings ::v-deep .el-dialog__body {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+.admin-system-settings ::v-deep .el-dialog__footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+.admin-system-settings ::v-deep .el-tabs__header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+.admin-system-settings ::v-deep .el-tabs__item {
+  color: rgba(255, 255, 255, 0.4) !important;
+  font-weight: 500 !important;
+}
+.admin-system-settings ::v-deep .el-tabs__item:hover {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+.admin-system-settings ::v-deep .el-tabs__item.is-active {
+  color: #fff !important;
+}
+.admin-system-settings ::v-deep .el-tabs__active-bar {
+  background: linear-gradient(90deg, #ff006e, #8338ec) !important;
+  height: 2px !important;
+}
+.admin-system-settings ::v-deep .el-switch__core {
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  background-color: rgba(255, 255, 255, 0.15) !important;
+}
+.admin-system-settings ::v-deep .el-switch.is-checked .el-switch__core {
+  border-color: #00f5d4 !important;
+  background-color: #00f5d4 !important;
+}
+.admin-system-settings ::v-deep .el-form-item__label {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+.admin-system-settings ::v-deep .el-pagination {
+  font-weight: 400 !important;
+  background: rgba(5, 3, 12, 0.5) !important;
+  backdrop-filter: blur(8px) !important;
+  padding: 6px 12px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(40, 25, 65, 0.3) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  box-shadow: 0 0 15px rgba(255, 0, 110, 0.03) !important;
+}
+.admin-system-settings ::v-deep .el-pagination button,
+.admin-system-settings ::v-deep .el-pager li {
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.35) !important;
+  border: none !important;
+  font-size: 13px !important;
+  min-width: 28px !important;
+  height: 28px !important;
+  line-height: 28px !important;
+  border-radius: 6px !important;
+  transition: all 0.3s ease !important;
+}
+.admin-system-settings ::v-deep .el-pager li:hover {
+  color: rgba(255, 255, 255, 0.7) !important;
+  background: rgba(30, 20, 50, 0.4) !important;
+}
+.admin-system-settings ::v-deep .el-pager li.active {
+  color: #00f5d4 !important;
+  font-weight: 600 !important;
+  background: rgba(0, 245, 212, 0.04) !important;
+  box-shadow: 0 0 14px rgba(0, 245, 212, 0.12), 0 0 30px rgba(0, 245, 212, 0.04) !important;
+  text-shadow: 0 0 10px rgba(0, 245, 212, 0.3) !important;
+}
+.admin-system-settings ::v-deep .el-pagination .el-input__inner {
+  background: rgba(5, 3, 12, 0.5) !important;
+  border: 1px solid rgba(40, 25, 65, 0.3) !important;
+  color: rgba(255, 255, 255, 0.6) !important;
+  height: 26px !important;
+  border-radius: 6px !important;
+}
+.admin-system-settings ::v-deep .el-pagination .el-input__inner:focus {
+  border-color: rgba(0, 245, 212, 0.3) !important;
+  box-shadow: 0 0 12px rgba(0, 245, 212, 0.06) !important;
+}
+
+/* ========== 响应式 ========== */
+@media (max-width: 768px) {
+  .admin-system-settings {
+    flex-direction: column;
+  }
+  .content {
+    padding: 16px;
+  }
+  .carousel-section,
+  .job-type-section {
+    padding: 14px 16px;
+    overflow-x: auto;
+  }
+  .admin-system-settings ::v-deep .el-table {
+    overflow-x: auto !important;
   }
 }
 </style>

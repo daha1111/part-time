@@ -3,9 +3,17 @@
     <MerchantNavbar />
     
     <div class="publish-job-container">
-      <div class="publish-job-header">
-        <h2>发布兼职</h2>
-        <p>填写以下信息发布新的兼职岗位</p>
+      <!-- 欢迎区头部 -->
+      <div class="page-welcome">
+        <div class="welcome-left">
+          <h2 class="page-title">发布兼职</h2>
+          <p class="page-subtitle">填写以下信息发布新的兼职岗位</p>
+        </div>
+        <div class="welcome-right">
+          <el-button class="btn-outline" size="small" plain @click="$router.push('/merchant/manage-jobs')">
+            <i class="el-icon-s-grid"></i> 管理兼职
+          </el-button>
+        </div>
       </div>
       
       <div class="publish-job-form">
@@ -14,7 +22,21 @@
           :model="jobForm"
           :rules="jobRules"
           label-width="120px"
+          class="job-form"
         >
+          <!-- 基本信息区 -->
+          <div class="form-section-title">
+            <span class="section-icon">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <rect x="1" y="1" width="14" height="14" rx="3" stroke="#6B95A8" stroke-width="1.2"/>
+                <line x1="4.5" y1="5" x2="11.5" y2="5" stroke="#6B95A8" stroke-width="1.2"/>
+                <line x1="4.5" y1="8" x2="11.5" y2="8" stroke="#6B95A8" stroke-width="1.2"/>
+                <line x1="4.5" y1="11" x2="8.5" y2="11" stroke="#6B95A8" stroke-width="1.2"/>
+              </svg>
+            </span>
+            基本信息
+          </div>
+          
           <el-form-item label="兼职标题" prop="title">
             <el-input v-model="jobForm.title" placeholder="请输入兼职标题" size="large" />
           </el-form-item>
@@ -39,6 +61,17 @@
               size="large"
             />
           </el-form-item>
+          
+          <!-- 薪资与工作信息区 -->
+          <div class="form-section-title">
+            <span class="section-icon">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <circle cx="8" cy="8" r="6.5" stroke="#6B95A8" stroke-width="1.2"/>
+                <path d="M5.5 8L7 9.5L10.5 6" stroke="#6B95A8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            薪资与工作信息
+          </div>
           
           <el-row :gutter="20">
             <el-col :span="12">
@@ -82,6 +115,16 @@
             <el-input-number v-model="jobForm.recruitCount" :min="1" :max="100" size="large" />
           </el-form-item>
           
+          <!-- 岗位要求与联系方式区 -->
+          <div class="form-section-title">
+            <span class="section-icon">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <circle cx="6" cy="5" r="2.5" stroke="#6B95A8" stroke-width="1.2"/>
+                <path d="M1.5 13.5C1.5 11 3.5 9 6 9C8.5 9 10.5 11 10.5 13.5" stroke="#6B95A8" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            岗位要求与联系方式
+          </div>
           <el-form-item label="岗位要求" prop="requirements">
             <el-input
               v-model="jobForm.requirements"
@@ -127,12 +170,12 @@
             <el-input v-model="jobForm.contactPhone" placeholder="请输入联系电话" size="large" />
           </el-form-item>
           
-          <el-form-item>
-            <el-button type="primary" size="large" @click="handleSubmit" :loading="loading">
-              发布兼职
+          <el-form-item class="form-actions">
+            <el-button class="btn-submit" size="large" @click="handleSubmit" :loading="loading">
+              <i class="el-icon-upload2"></i> 发布兼职
             </el-button>
-            <el-button size="large" @click="resetForm">
-              重置
+            <el-button class="btn-reset" size="large" @click="resetForm">
+              重置表单
             </el-button>
           </el-form-item>
         </el-form>
@@ -229,7 +272,7 @@ export default {
           const res = await jobApi.publishJob(this.jobForm)
           
           if (res.code === 200) {
-            this.$message.success('兼职发布成功')
+            this.$message.success('兼职提交成功，请等待管理员审核')
             this.$router.push('/merchant/manage-jobs')
           } else {
             this.$message.error(res.message || '发布失败')
@@ -257,51 +300,229 @@ export default {
 <style scoped>
 .merchant-publish-job {
   min-height: 100vh;
-  background: #f5f7fa;
+  background: #f4f6f9;
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 28px 28px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 .publish-job-container {
   max-width: 900px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 24px 32px;
 }
 
-.publish-job-header {
-  background: #fff;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+/* ========== 页面欢迎区 ========== */
+.page-welcome {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 20px;
 }
 
-.publish-job-header h2 {
-  margin: 0 0 10px 0;
-  color: #2c3e50;
+.page-title {
+  margin: 0 0 4px 0;
+  color: #1e3a5f;
+  font-size: 22px;
+  font-weight: 600;
 }
 
-.publish-job-header p {
+.page-subtitle {
   margin: 0;
-  color: #606266;
+  color: #94a3b8;
+  font-size: 13px;
 }
 
+.btn-outline {
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  background: #FFFFFF;
+  font-size: 13px;
+  padding: 7px 16px;
+  border-radius: 6px;
+  font-weight: 400;
+  transition: all 0.2s;
+}
+
+.btn-outline:hover {
+  border-color: #cbd5e1;
+  color: #1e3a5f;
+}
+
+/* ========== 表单卡片 ========== */
 .publish-job-form {
-  background: #fff;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  background: #FFFFFF;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 28px 32px;
 }
 
+/* ========== 分区标题 ========== */
+.form-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e3a5f;
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.form-section-title:not(:first-child) {
+  margin-top: 28px;
+}
+
+.section-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: rgba(107, 149, 168, 0.08);
+  border-radius: 6px;
+}
+
+/* ========== 表单动作按钮 ========== */
+.form-actions {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.form-actions ::v-deep .el-form-item__content {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-submit {
+  background: linear-gradient(135deg, #1e3a5f, #ff8c42) !important;
+  border: none !important;
+  color: #FFFFFF !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  padding: 10px 28px !important;
+  border-radius: 6px !important;
+  transition: all 0.2s;
+  box-shadow: 0 2px 8px rgba(255, 140, 66, 0.25) !important;
+}
+
+.btn-submit:hover {
+  background: linear-gradient(135deg, #1e3a5f, #e67a30) !important;
+  box-shadow: 0 4px 12px rgba(255, 140, 66, 0.35) !important;
+  transform: translateY(-1px);
+}
+
+.btn-submit.is-loading {
+  background: linear-gradient(135deg, #1e3a5f, #e67a30) !important;
+  opacity: 0.8;
+}
+
+.btn-reset {
+  border: 1px solid #e2e8f0 !important;
+  color: #475569 !important;
+  background: #FFFFFF !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  padding: 10px 24px !important;
+  border-radius: 6px !important;
+  transition: all 0.2s;
+}
+
+.btn-reset:hover {
+  border-color: #cbd5e1 !important;
+  color: #1e3a5f !important;
+}
+
+/* ========== 全局覆盖 Element UI 组件 ========== */
+/* 表单标签 */
+.publish-job-form ::v-deep .el-form-item__label {
+  color: #475569;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+/* 输入框 */
+.publish-job-form ::v-deep .el-input__inner,
+.publish-job-form ::v-deep .el-textarea__inner {
+  border-color: #e2e8f0;
+  border-radius: 6px;
+  color: #1e3a5f;
+  font-size: 13px;
+  transition: border-color 0.2s;
+}
+
+.publish-job-form ::v-deep .el-input__inner:hover,
+.publish-job-form ::v-deep .el-textarea__inner:hover {
+  border-color: #cbd5e1;
+}
+
+.publish-job-form ::v-deep .el-input__inner:focus,
+.publish-job-form ::v-deep .el-textarea__inner:focus,
+.publish-job-form ::v-deep .el-input.is-focus .el-input__inner {
+  border-color: #64748b;
+}
+
+.publish-job-form ::v-deep .el-textarea__inner {
+  font-family: inherit;
+}
+
+/* Select 下拉框 */
+.publish-job-form ::v-deep .el-select .el-input__inner {
+  border-color: #e2e8f0;
+}
+
+/* Input Number */
+.publish-job-form ::v-deep .el-input-number .el-input__inner {
+  border-color: #e2e8f0;
+}
+
+/* Radio */
+.publish-job-form ::v-deep .el-radio__input.is-checked .el-radio__inner {
+  border-color: #1e3a5f;
+  background: #1e3a5f;
+}
+
+.publish-job-form ::v-deep .el-radio__input.is-checked + .el-radio__label {
+  color: #1e3a5f;
+}
+
+/* 必填星号 */
+.publish-job-form ::v-deep .el-form-item.is-required .el-form-item__label::before {
+  color: #ff8c42;
+}
+
+/* 校验错误 */
+.publish-job-form ::v-deep .el-form-item.is-error .el-input__inner,
+.publish-job-form ::v-deep .el-form-item.is-error .el-textarea__inner {
+  border-color: #FF4D4F;
+}
+
+/* ========== 响应式 ========== */
 @media (max-width: 768px) {
   .publish-job-container {
-    padding: 10px;
+    padding: 16px;
+  }
+  
+  .page-welcome {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
   }
   
   .publish-job-form {
-    padding: 15px;
+    padding: 20px 16px;
   }
   
-  .el-form-item {
-    margin-bottom: 15px;
+  .form-actions ::v-deep .el-form-item__content {
+    flex-wrap: wrap;
+  }
+  
+  .btn-submit,
+  .btn-reset {
+    width: 100%;
   }
 }
 </style>

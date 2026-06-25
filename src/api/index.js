@@ -21,6 +21,17 @@ function toFrontendUserType(userType) {
   return USER_TYPE_TO_NAME[userType] || userType
 }
 
+// Mock fallback 辅助函数：确保非 200 响应当作错误抛出
+async function handleMockFallback(url, options) {
+  const mockResult = await getMockData(url, options)
+  if (mockResult.code !== 200) {
+    const error = new Error(mockResult.message || '请求失败')
+    error.backendResponded = true
+    throw error
+  }
+  return mockResult
+}
+
 // 通用请求方法
 async function request(url, options = {}) {
   const token = localStorage.getItem('token')
@@ -60,11 +71,15 @@ async function request(url, options = {}) {
           console.error(`[400 Bad Request] 响应内容:`, text.substring(0, 500))
         }
         console.warn('[400] 尝试使用Mock数据降级:', url)
-        return await getMockData(url, options)
+        return await handleMockFallback(url, options)
       }
-      // 如果是502，说明代理无法连接后端，尝试使用mock数据
-      if (response.status === 502 || response.status === 0) {
-        console.warn('后端服务未运行，正在使用Mock数据:', url)
+      // 如果是502/404等，说明代理无法连接后端或接口不存在，尝试使用mock数据
+      if (response.status === 502 || response.status === 0 || response.status === 404) {
+        if (response.status === 404) {
+          console.warn('后端接口不存在，正在使用Mock数据:', url)
+        } else {
+          console.warn('后端服务未运行，正在使用Mock数据:', url)
+        }
         return await getMockData(url, options)
       }
       // 尝试解析错误响应
@@ -115,7 +130,7 @@ async function request(url, options = {}) {
     }
     // 如果网络错误或后端未运行，尝试使用mock数据
     console.warn('请求失败，尝试使用Mock数据:', url, error.message)
-    return await getMockData(url, options)
+    return await handleMockFallback(url, options)
   }
 }
 
@@ -127,41 +142,130 @@ async function getMockData(url, options) {
   // 从mock目录导入数据
   const { mockUsers, mockMerchants, mockAdmins, mockJobs, mockBookings } = await import('@/mock/data.js')
   
+  // 辅助函数：生成密码更新的复合键（类型_用户ID，避免不同用户类型ID冲突）
+  function getPasswordKey(user) {
+    return `${user.type}_${user.id}`
+  }
+
+  // 辅助函数：校验密码（优先使用localStorage中已更新的密码）
+  function checkMockPassword(user, inputPassword) {
+    const updatedPasswords = JSON.parse(localStorage.getItem('mockUpdatedPasswords') || '{}')
+    const key = getPasswordKey(user)
+    const updated = updatedPasswords[key]
+    return updated ? updated === inputPassword : user.password === inputPassword
+  }
+
+  function getCurrentMerchantId() {
+    const userInfoStr = localStorage.getItem('userInfo')
+    if (!userInfoStr) return null
+    try {
+      const userInfo = JSON.parse(userInfoStr)
+      return userInfo.id || null
+    } catch (e) {
+      return null
+    }
+  }
+
+  function findJob(jobId) {
+    return mockJobs.find(j => j.id === Number(jobId))
+  }
+
+  function isApprovedJob(job) {
+    return (job?.status ?? 1) === 1
+  }
+
+  // 辅助函数：在硬编码数组和注册用户中查找登录用户
+  function findRegistered(typeField, array, username, password, updatedPasswords, registeredUsers) {
+    // 先在硬编码数组中按 name 查找
+    const hardUser = array.find(u => u.name === username && checkMockPassword(u, password))
+    if (hardUser) {
+      const synced = { ...hardUser }
+      const pwKey = getPasswordKey(hardUser)
+      if (updatedPasswords[pwKey]) synced.password = updatedPasswords[pwKey]
+      return synced
+    }
+    // 再在注册用户中按 name 或 username 查找
+    const regUser = registeredUsers.find(u =>
+      u.type === typeField &&
+      (u.name === username || u.studentId === username || u.merchantId === username) &&
+      u.password === password
+    )
+    return regUser ? { ...regUser } : null
+  }
+
   // 根据URL返回对应的mock数据
   if (url.includes('/api/user/login')) {
     const body = options.body ? JSON.parse(options.body) : {}
     const { username, password, userType } = body
     const normalizedUserType = toFrontendUserType(userType)
-    
-    // 模拟登录验证
+
+    // 读取已更新的密码映射
+    const updatedPasswords = JSON.parse(localStorage.getItem('mockUpdatedPasswords') || '{}')
+    // 读取注册用户
+    const registeredUsers = JSON.parse(localStorage.getItem('mockRegisteredUsers') || '[]')
+
     if (normalizedUserType === 'student') {
-      const user = mockUsers.find(u => u.name === username && u.password === password)
+      const user = findRegistered('student', mockUsers, username, password, updatedPasswords, registeredUsers)
       if (user) {
         return { code: 200, message: '登录成功', data: { token: user.token, userInfo: user } }
       }
     } else if (normalizedUserType === 'merchant') {
-      const merchant = mockMerchants.find(m => m.name === username && m.password === password)
+      const merchant = findRegistered('merchant', mockMerchants, username, password, updatedPasswords, registeredUsers)
       if (merchant) {
         return { code: 200, message: '登录成功', data: { token: merchant.token, userInfo: merchant } }
       }
     } else if (normalizedUserType === 'admin') {
-      const admin = mockAdmins.find(a => a.name === username && a.password === password)
+      const admin = mockAdmins.find(a => a.name === username && checkMockPassword(a, password))
       if (admin) {
-        return { code: 200, message: '登录成功', data: { token: admin.token, userInfo: admin } }
+        const adminWithUpdatedPassword = { ...admin }
+        const pwKey = getPasswordKey(admin)
+        if (updatedPasswords[pwKey]) {
+          adminWithUpdatedPassword.password = updatedPasswords[pwKey]
+        }
+        return { code: 200, message: '登录成功', data: { token: admin.token, userInfo: adminWithUpdatedPassword } }
       }
     }
     return { code: 401, message: '用户名或密码错误' }
   }
   
   if (url.includes('/api/user/register')) {
-    return { code: 200, message: '注册成功', data: {} }
+    const body = options.body ? JSON.parse(options.body) : {}
+    const { username, password, phone, realName, userType } = body
+    const frontendType = toFrontendUserType(userType)
+
+    // 生成新用户并持久化到 localStorage，供登录时查找
+    const newUser = {
+      id: Date.now(),
+      studentId: frontendType === 'student' ? username : undefined,
+      merchantId: frontendType === 'merchant' ? username : undefined,
+      name: realName || username,
+      phone: phone || '',
+      password: password,
+      token: `mock-token-${Date.now()}`,
+      type: frontendType === 'admin' ? 'admin' : frontendType || 'student',
+      createdAt: new Date().toISOString()
+    }
+
+    const registeredUsers = JSON.parse(localStorage.getItem('mockRegisteredUsers') || '[]')
+    registeredUsers.push(newUser)
+    localStorage.setItem('mockRegisteredUsers', JSON.stringify(registeredUsers))
+
+    return { code: 200, message: '注册成功', data: { token: newUser.token, userInfo: newUser } }
   }
   
   if (url.includes('/api/user/info')) {
     const token = localStorage.getItem('token')
-    const user = [...mockUsers, ...mockMerchants, ...mockAdmins].find(u => u.token === token)
+    const registeredUsers = JSON.parse(localStorage.getItem('mockRegisteredUsers') || '[]')
+    const user = [...mockUsers, ...mockMerchants, ...mockAdmins, ...registeredUsers].find(u => u.token === token)
     if (user) {
-      return { code: 200, message: 'success', data: user }
+      // 同步已更新的密码
+      const updatedPasswords = JSON.parse(localStorage.getItem('mockUpdatedPasswords') || '{}')
+      const syncedUser = { ...user }
+      const pwKey = getPasswordKey(user)
+      if (updatedPasswords[pwKey]) {
+        syncedUser.password = updatedPasswords[pwKey]
+      }
+      return { code: 200, message: 'success', data: syncedUser }
     }
     return { code: 401, message: '用户未登录' }
   }
@@ -171,17 +275,71 @@ async function getMockData(url, options) {
   }
   
   if (url.includes('/api/user/password')) {
+    // 修改密码 - 需验证旧密码
+    const body = options.body ? JSON.parse(options.body) : {}
+    const { oldPassword, newPassword } = body
+    
+    // 获取当前登录用户信息验证旧密码
+    const userInfoStr = localStorage.getItem('userInfo')
+    const savedUserType = localStorage.getItem('userType') || 'student'
+    let currentUser = null
+    if (userInfoStr) {
+      try {
+        const userInfo = JSON.parse(userInfoStr)
+        // 找到当前类型的用户，避免跨类型 id 冲突
+        const allUsers = savedUserType === 'merchant' ? mockMerchants
+          : savedUserType === 'admin' ? mockAdmins
+          : mockUsers
+        const matchedUser = allUsers.find(u => u.id === userInfo.id)
+        
+        // 优先检查是否有已更新的密码（使用复合键）
+        const updatedPasswords = JSON.parse(localStorage.getItem('mockUpdatedPasswords') || '{}')
+        const pwKey = getPasswordKey(matchedUser || { type: savedUserType, id: userInfo.id })
+        const currentPassword = updatedPasswords[pwKey] || matchedUser?.password
+        
+        currentUser = userInfo
+        if (currentPassword && currentPassword !== oldPassword) {
+          return { code: 400, message: '原密码错误' }
+        }
+      } catch (e) {
+        // 解析失败则放行
+      }
+    }
+    
+    if (!newPassword || newPassword.length < 6) {
+      return { code: 400, message: '新密码长度不能少于6位' }
+    }
+    
+    // 使用复合键将新密码持久化到 localStorage，供后续登录使用
+    if (currentUser) {
+      const updatedPasswords = JSON.parse(localStorage.getItem('mockUpdatedPasswords') || '{}')
+      const pwKey = `${savedUserType}_${currentUser.id}`
+      updatedPasswords[pwKey] = newPassword
+      localStorage.setItem('mockUpdatedPasswords', JSON.stringify(updatedPasswords))
+    }
+    
     return { code: 200, message: '密码修改成功', data: {} }
   }
   
   if (url.includes('/api/job/list')) {
-    // 模拟分页
+    // 学生端：只允许查看 status=1（已通过）的职位
+    const urlObj = new URL('http://localhost' + url)
+    const status = urlObj.searchParams.get('status')
+    
+    let filteredJobs = mockJobs
+    if (status !== null && status !== undefined && status !== '') {
+      filteredJobs = mockJobs.filter(j => (j.status ?? 1) === parseInt(status))
+    } else {
+      // 没有传 status 参数时，默认只显示已通过的
+      filteredJobs = mockJobs.filter(j => (j.status ?? 1) === 1)
+    }
+    
     return { 
       code: 200, 
       message: 'success', 
       data: { 
-        list: mockJobs, 
-        total: mockJobs.length,
+        list: filteredJobs, 
+        total: filteredJobs.length,
         pageNum: 1,
         pageSize: 10 
       } 
@@ -191,24 +349,72 @@ async function getMockData(url, options) {
   if (url.match(/\/api\/job\/\d+/)) {
     const id = parseInt(url.split('/').pop())
     const job = mockJobs.find(j => j.id === id)
-    if (job) {
+    if (isApprovedJob(job)) {
       return { code: 200, message: 'success', data: job }
     }
     return { code: 404, message: '岗位不存在' }
   }
   
   if (url.includes('/api/job/hot')) {
-    const hotJobs = mockJobs.filter(j => j.isHot).slice(0, 5)
+    const hotJobs = mockJobs.filter(j => j.isHot && isApprovedJob(j)).slice(0, 5)
     return { code: 200, message: 'success', data: hotJobs }
   }
   
   if (url.includes('/api/job/latest')) {
-    const latestJobs = [...mockJobs].sort((a, b) => new Date(b.publishTime) - new Date(a.publishTime)).slice(0, 10)
+    const latestJobs = mockJobs
+      .filter(isApprovedJob)
+      .sort((a, b) => new Date(b.publishTime) - new Date(a.publishTime))
+      .slice(0, 10)
     return { code: 200, message: 'success', data: latestJobs }
   }
   
   if (url.includes('/api/job/publish')) {
-    return { code: 200, message: '发布成功', data: {} }
+    // 商家发布兼职，默认状态为待审核(0)
+    const body = options.body ? JSON.parse(options.body) : {}
+    const userInfoStr = localStorage.getItem('userInfo')
+    let publisherName = '商家'
+    let publisherPhone = ''
+    let merchantId = 1
+    if (userInfoStr) {
+      try {
+        const userInfo = JSON.parse(userInfoStr)
+        publisherName = userInfo.name || userInfo.contactPerson || '商家'
+        publisherPhone = userInfo.phone || ''
+        merchantId = userInfo.id || 1
+      } catch (e) { /* ignore */ }
+    }
+    const salaryType = body.salaryType || 1
+    const salarySuffix = salaryType === 1 ? '元/小时' : salaryType === 2 ? '元/天' : '元/月'
+    const newJob = {
+      id: mockJobs.length + 1,
+      title: body.title || '未命名兼职',
+      type: body.categoryId || '其他',
+      salary: `${body.salary || 0}${salarySuffix}`,
+      salaryValue: body.salary || 0,
+      salaryType: salaryType,
+      settlementType: body.settlementType || 1,
+      location: body.location || body.address || '',
+      address: body.address || '',
+      workTime: body.workTime || '',
+      requirements: body.requirements || '',
+      responsibilities: body.description || body.responsibilities || '',
+      publisher: publisherName,
+      publisherPhone: publisherPhone || body.contactPhone || '',
+      contactName: body.contactName || publisherName,
+      contactPhone: body.contactPhone || publisherPhone,
+      publishTime: new Date().toISOString().slice(0, 10),
+      remaining: body.recruitCount || 1,
+      total: body.recruitCount || 1,
+      recruitCount: body.recruitCount || 1,
+      isHot: false,
+      status: 0,
+      merchantId: merchantId,
+      createTime: new Date().toISOString(),
+      applyCount: 0
+    }
+    // 添加到 mockJobs（运行时内存中）
+    mockJobs.push(newJob)
+    return { code: 200, message: '提交成功，等待管理员审核', data: newJob }
   }
   
   if (url.includes('/api/job/update')) {
@@ -220,7 +426,24 @@ async function getMockData(url, options) {
   }
   
   if (url.includes('/api/job/my')) {
-    return { code: 200, message: 'success', data: { list: mockJobs.slice(0, 3), total: 3 } }
+    // 获取当前商家ID
+    const userInfoStr = localStorage.getItem('userInfo')
+    let merchantId = null
+    if (userInfoStr) {
+      try {
+        const userInfo = JSON.parse(userInfoStr)
+        merchantId = userInfo.id
+      } catch (e) { /* ignore */ }
+    }
+    // 筛选当前商家的职位（根据 merchantId）
+    const myJobs = mockJobs.filter(j => j.merchantId === merchantId)
+      .map(j => ({
+        ...j,
+        createTime: j.publishTime,
+        categoryName: j.type,
+        applyCount: 0
+      }))
+    return { code: 200, message: 'success', data: myJobs }
   }
   
   if (url.includes('/api/category/list')) {
@@ -251,11 +474,35 @@ async function getMockData(url, options) {
   }
   
   if (url.includes('/api/application/my')) {
-    return { code: 200, message: 'success', data: { list: mockBookings, total: mockBookings.length } }
+    // 附加岗位状态，用于判断是否已下架
+    const enrichedBookings = mockBookings.map(b => {
+      const job = mockJobs.find(j => j.id === b.jobId)
+      return {
+        ...b,
+        jobStatus: job ? job.status : null,
+        jobAddress: job ? (job.address || job.location) : ''
+      }
+    })
+    return { code: 200, message: 'success', data: { list: enrichedBookings, total: enrichedBookings.length } }
   }
   
   if (url.includes('/api/application/received')) {
-    return { code: 200, message: 'success', data: { list: mockBookings, total: mockBookings.length } }
+    const merchantId = getCurrentMerchantId()
+    const visibleBookings = mockBookings
+      .map(b => {
+        const job = findJob(b.jobId)
+        return {
+          ...b,
+          jobStatus: job ? job.status : null,
+          jobAddress: job ? (job.address || job.location) : ''
+        }
+      })
+      .filter(b => {
+        const job = findJob(b.jobId)
+        const belongsToCurrentMerchant = merchantId === null || job?.merchantId === merchantId
+        return belongsToCurrentMerchant && job && job.status !== 2
+      })
+    return { code: 200, message: 'success', data: { list: visibleBookings, total: visibleBookings.length } }
   }
   
   if (url.includes('/api/application/cancel')) {
@@ -267,7 +514,13 @@ async function getMockData(url, options) {
   }
   
   if (url.includes('/api/application/job/')) {
-    return { code: 200, message: 'success', data: { list: mockBookings, total: mockBookings.length } }
+    const jobId = parseInt(url.match(/\/api\/application\/job\/(\d+)/)?.[1] || '0')
+    const job = findJob(jobId)
+    if (!job || job.status === 2) {
+      return { code: 200, message: 'success', data: { list: [], total: 0 } }
+    }
+    const list = mockBookings.filter(b => Number(b.jobId) === jobId)
+    return { code: 200, message: 'success', data: { list, total: list.length } }
   }
   
   if (url.includes('/api/favorite/add')) {
@@ -390,8 +643,56 @@ async function getMockData(url, options) {
   }
 
   if (url.includes('/api/report/my')) {
-    // 我的举报列表
-    return { code: 200, message: 'success', data: { list: [], total: 0, pageNum: 1, pageSize: 10 } }
+    // 我的举报列表 - 根据 reporterId 返回当前用户的举报记录
+    const urlObj = new URL('http://localhost' + url)
+    const reporterId = parseInt(urlObj.searchParams.get('reporterId') || '1')
+    const pageNum = parseInt(urlObj.searchParams.get('pageNum') || '1')
+    const pageSize = parseInt(urlObj.searchParams.get('pageSize') || '10')
+
+    const allMockReports = [
+      {
+        id: 1, reporterId: 1, reporterName: '张三', reporterType: 'student',
+        reporterPhone: '13800138001', reportedUserId: 10, reportedUserName: '校园发单员',
+        reportedType: 'job', reportedUserPhone: '13900139001',
+        reportType: '虚假信息', content: '岗位描述与实际工作内容不符，实际工作要求全天候到岗但描述中只说周末', evidence: '',
+        status: 0, handleRemark: null, handleUserId: null, handleTime: null,
+        createdAt: '2026-06-10T10:30:00', updatedAt: '2026-06-10T10:30:00'
+      },
+      {
+        id: 2, reporterId: 1, reporterName: '张三', reporterType: 'student',
+        reporterPhone: '13800138001', reportedUserId: 11, reportedUserName: '图书馆管理员',
+        reportedType: 'job', reportedUserPhone: '13900139003',
+        reportType: '涉及收费', content: '要求先交200元押金才给安排工作，疑似诈骗', evidence: 'http://example.com/evidence1.jpg',
+        status: 1, handleRemark: '已核实并下架该岗位', handleUserId: 1, handleTime: '2026-06-11T09:00:00',
+        createdAt: '2026-06-08T14:20:00', updatedAt: '2026-06-11T09:00:00'
+      },
+      {
+        id: 3, reporterId: 1, reporterName: '张三', reporterType: 'student',
+        reporterPhone: '13800138001', reportedUserId: 2, reportedUserName: '李四',
+        reportedType: 'student', reportedUserPhone: '13900139002',
+        reportType: '其他', content: '该学生多次抢我预约的岗位并恶意占位', evidence: '',
+        status: 0, handleRemark: null, handleUserId: null, handleTime: null,
+        createdAt: '2026-06-12T08:00:00', updatedAt: '2026-06-12T08:00:00'
+      },
+      {
+        id: 4, reporterId: 2, reporterName: '李四', reporterType: 'student',
+        reporterPhone: '13800138002', reportedUserId: 1, reportedUserName: '张三',
+        reportedType: 'student', reportedUserPhone: '13800138001',
+        reportType: '骚扰', content: '该学生多次在平台私信骚扰我', evidence: '',
+        status: 0, handleRemark: null, handleUserId: null, handleTime: null,
+        createdAt: '2026-06-09T16:00:00', updatedAt: '2026-06-09T16:00:00'
+      }
+    ]
+
+    let filtered = allMockReports.filter(r => r.reporterId === reporterId)
+    const total = filtered.length
+    const start = (pageNum - 1) * pageSize
+    const list = filtered.slice(start, start + pageSize)
+
+    return {
+      code: 200, message: 'success',
+      data: { list, total, pageNum, pageSize }
+    }
   }
 
   if (url.includes('/api/report') && options.method === 'POST') {
@@ -406,8 +707,118 @@ async function getMockData(url, options) {
 
   // ============ 管理端 API Mock ============
 
+  // 管理端仪表盘统计
+  if (url.includes('/api/admin/stats/dashboard')) {
+    const pendingCount = mockJobs.filter(j => j.status === 0).length
+    return {
+      code: 200,
+      message: 'success',
+      data: {
+        totalUsers: 5,
+        studentCount: 2,
+        merchantCount: 2,
+        jobCount: mockJobs.length,
+        pendingJobs: pendingCount,
+        todayBookings: 3
+      }
+    }
+  }
+
+  // 管理端近七日发布量
+  if (url.includes('/api/admin/stats/recent-jobs')) {
+    const now = new Date('2026-06-16')
+    const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+    const recentJobs = mockJobs
+      .filter(j => {
+        if (j.status !== 1) return false
+        const pubDate = new Date(j.publishTime)
+        return pubDate >= sevenDaysAgo && pubDate <= now
+      })
+      .sort((a, b) => new Date(b.publishTime) - new Date(a.publishTime))
+    
+    // 按日期分组统计
+    const dailyCount = {}
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000)
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+      dailyCount[key] = 0
+    }
+    recentJobs.forEach(j => {
+      const key = j.publishTime
+      if (dailyCount[key] !== undefined) dailyCount[key]++
+    })
+    
+    const daily = Object.entries(dailyCount)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([date, count]) => ({ date, count }))
+    
+    return {
+      code: 200, message: 'success',
+      data: { daily, total: recentJobs.length, list: recentJobs }
+    }
+  }
+
+  // 管理端最近注册用户（最新6个）
+  if (url.includes('/api/admin/stats/recent-users')) {
+    const allUsers = [
+      ...mockUsers.map(u => ({ ...u, userType: 'student' })),
+      ...mockMerchants.map(m => ({ ...m, userType: 'merchant' }))
+    ]
+    const recent = allUsers
+      .filter(u => u.createdAt)
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .slice(0, 6)
+    return {
+      code: 200, message: 'success',
+      data: { list: recent, total: recent.length }
+    }
+  }
+
+  // 管理端兼职列表（支持状态筛选）
+  if (url.includes('/api/admin/jobs')) {
+    const urlObj = new URL('http://localhost' + url)
+    const keyword = urlObj.searchParams.get('keyword') || ''
+    const status = urlObj.searchParams.get('status')
+    const pageNum = parseInt(urlObj.searchParams.get('pageNum') || '1')
+    const pageSize = parseInt(urlObj.searchParams.get('pageSize') || '10')
+
+    let filtered = [...mockJobs]
+    
+    if (keyword) {
+      const kw = keyword.toLowerCase()
+      filtered = filtered.filter(j => j.title && j.title.toLowerCase().includes(kw))
+    }
+    if (status !== null && status !== undefined && status !== '') {
+      filtered = filtered.filter(j => (j.status ?? 1) === parseInt(status))
+    }
+    
+    const total = filtered.length
+    const start = (pageNum - 1) * pageSize
+    const list = filtered.slice(start, start + pageSize).map(j => ({
+      ...j,
+      merchantName: j.publisher,
+      categoryName: j.type,
+      salaryDisplay: j.salary,
+      createdAt: j.publishTime
+    }))
+
+    return {
+      code: 200, message: 'success',
+      data: { list, total, pageNum, pageSize }
+    }
+  }
+
   // 管理端修改兼职状态
   if (url.match(/\/api\/admin\/job\/status\/\d+/)) {
+    const urlObj = new URL('http://localhost' + url)
+    const newStatus = parseInt(urlObj.searchParams.get('status') || '0')
+    const reason = urlObj.searchParams.get('reason') || ''
+    const id = parseInt(url.split('/')[5])
+    const job = mockJobs.find(j => j.id === id)
+    if (job) {
+      job.status = newStatus
+      if (reason) job.rejectReason = reason
+    }
     return { code: 200, message: '状态更新成功', data: '状态更新成功' }
   }
 
@@ -426,6 +837,25 @@ async function getMockData(url, options) {
     return { code: 200, message: '删除成功', data: null }
   }
 
+  // 管理端获取用户申请记录
+  if (url.match(/\/api\/admin\/user\/\d+\/applications/)) {
+    return { code: 200, message: 'success', data: { list: [], total: 0 } }
+  }
+
+  // 管理端获取商家发布的兼职
+  if (url.match(/\/api\/admin\/user\/\d+\/jobs/)) {
+    const merchantId = parseInt(url.split('/')[4])
+    const jobs = mockJobs.filter(j => j.merchantId === merchantId).map(j => ({
+      ...j,
+      merchantName: j.publisher,
+      categoryName: j.type,
+      salaryDisplay: j.salary,
+      createdAt: j.publishTime,
+      createTime: j.publishTime
+    }))
+    return { code: 200, message: 'success', data: { list: jobs, total: jobs.length } }
+  }
+
   // 管理端更新申请状态
   if (url.match(/\/api\/admin\/application\/status\/\d+/)) {
     return { code: 200, message: '状态更新成功', data: null }
@@ -441,9 +871,77 @@ async function getMockData(url, options) {
     const id = parseInt(url.split('/')[4])
     const job = mockJobs.find(j => j.id === id)
     if (job) {
-      return { code: 200, message: 'success', data: job }
+      return { code: 200, message: 'success', data: {
+        ...job,
+        merchantName: job.publisher || job.merchantName,
+        categoryName: job.type || job.categoryName,
+        salaryDisplay: job.salary
+      }}
     }
     return { code: 404, message: '兼职不存在' }
+  }
+
+  // 管理端投递申请列表（预约管理）
+  if (url.match(/\/api\/admin\/applications(?:\?|$)/)) {
+    const urlObj = new URL(url, 'http://localhost')
+    const pageNum = parseInt(urlObj.searchParams.get('pageNum') || '1')
+    const pageSize = parseInt(urlObj.searchParams.get('pageSize') || '10')
+    const statusParam = urlObj.searchParams.get('status')
+
+    let filtered = [...mockBookings]
+    if (statusParam !== null) {
+      filtered = filtered.filter(b => b.status === parseInt(statusParam))
+    }
+
+    // 按 id 倒序排序
+    filtered.sort((a, b) => b.id - a.id)
+
+    // 分页
+    const total = filtered.length
+    const start = (pageNum - 1) * pageSize
+    const paged = filtered.slice(start, start + pageSize)
+
+    // 填充学生姓名手机、转换字段名
+    const list = paged.map(b => {
+      const student = mockUsers.find(u => u.id === b.userId)
+      return {
+        id: b.id,
+        jobId: b.jobId,
+        studentId: b.userId,
+        merchantId: b.merchantId,
+        jobTitle: b.jobTitle || '',
+        merchantName: b.merchantName || '',
+        realName: student ? student.name : '',
+        studentName: student ? student.name : '',
+        phone: student ? student.phone : '',
+        studentPhone: student ? student.phone : '',
+        status: b.status,
+        createdAt: b.createTime || b.createdAt
+      }
+    })
+
+    return { code: 200, message: 'success', data: { list, total, pageNum, pageSize } }
+  }
+
+  // 管理端获取用户简历
+  if (url.match(/\/api\/admin\/user\/\d+\/resume/)) {
+    const userId = parseInt(url.split('/')[4])
+    const student = mockUsers.find(u => u.id === userId)
+    if (student) {
+      return { code: 200, message: 'success', data: {
+        realName: student.name,
+        phone: student.phone,
+        gender: 1,
+        age: 22,
+        school: '北京大学',
+        major: '计算机科学',
+        education: '本科',
+        introduction: '勤奋好学，有责任心的在校学生。',
+        experience: '曾在校学生会担任干事，参与组织多次大型活动。',
+        skills: 'C++, Python, 办公软件'
+      }}
+    }
+    return { code: 200, message: 'success', data: null }
   }
 
   if (url.includes('/api/reports') || url.includes('/api/report')) {
@@ -719,6 +1217,16 @@ export const adminApi = {
     return request('/api/admin/stats/dashboard')
   },
 
+  // 获取近七日发布量统计
+  getRecentJobs() {
+    return request('/api/admin/stats/recent-jobs')
+  },
+
+  // 获取最近注册用户（最新6个）
+  getRecentUsers() {
+    return request('/api/admin/stats/recent-users')
+  },
+
   // 获取用户列表
   getUsers(params = {}) {
     const queryParams = new URLSearchParams()
@@ -869,6 +1377,11 @@ export const adminApi = {
     queryParams.append('pageSize', params.pageSize || 10)
     if (params.status !== undefined && params.status !== null) queryParams.append('status', params.status)
     return request(`/api/admin/user/${userId}/applications?${queryParams.toString()}`)
+  },
+
+  // 获取商家发布的兼职
+  getMerchantJobs(merchantId) {
+    return request(`/api/admin/user/${merchantId}/jobs`)
   },
 
   // ============ 轮播图管理 API ============

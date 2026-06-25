@@ -354,6 +354,7 @@ export default {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: #f8faf8;
 }
 
 .detail-container {
@@ -371,9 +372,10 @@ export default {
 
 .detail-main {
   background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  border-radius: 18px;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.04);
   overflow: hidden;
+  border: 2px solid #f1f5f9;
 }
 
 .detail-card {
@@ -381,30 +383,32 @@ export default {
 }
 
 .detail-header {
-  margin-bottom: 30px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid #f0f0f0;
+  margin-bottom: 28px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #f1f5f9;
 }
 
 .job-title {
-  font-size: 28px;
-  color: #2c3e50;
-  margin: 0 0 15px 0;
+  font-size: 26px;
+  color: #1e293b;
+  margin: 0 0 14px 0;
   line-height: 1.4;
+  font-weight: 700;
 }
 
 .job-tags {
   display: flex;
-  gap: 10px;
+  gap: 8px;
 }
 
 .job-salary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #67d2b5 0%, #34d399 100%);
   color: #fff;
-  padding: 20px;
-  border-radius: 8px;
-  margin-bottom: 30px;
-  font-size: 18px;
+  padding: 20px 24px;
+  border-radius: 14px;
+  margin-bottom: 28px;
+  font-size: 17px;
+  font-weight: 500;
 }
 
 .salary-label {
@@ -412,73 +416,75 @@ export default {
 }
 
 .salary-value {
-  font-size: 24px;
+  font-size: 26px;
   font-weight: bold;
   margin-left: 10px;
 }
 
 .detail-section {
-  margin-bottom: 30px;
+  margin-bottom: 28px;
 }
 
 .detail-section h3 {
-  font-size: 18px;
-  color: #2c3e50;
-  margin-bottom: 15px;
-  padding-left: 10px;
-  border-left: 3px solid #409EFF;
+  font-size: 17px;
+  color: #1e293b;
+  margin-bottom: 14px;
+  padding-left: 12px;
+  border-left: 3px solid #34d399;
+  font-weight: 600;
 }
 
 .info-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 20px;
+  gap: 16px;
 }
 
 .info-item {
   display: flex;
   align-items: center;
-  gap: 15px;
-  padding: 15px;
-  background: #f5f7fa;
-  border-radius: 8px;
+  gap: 14px;
+  padding: 16px;
+  background: #f0fdf4;
+  border-radius: 14px;
 }
 
 .info-item i {
-  font-size: 24px;
-  color: #409EFF;
+  font-size: 22px;
+  color: #34d399;
 }
 
 .info-label {
   font-size: 12px;
-  color: #909399;
-  margin-bottom: 5px;
+  color: #94a3b8;
+  margin-bottom: 4px;
 }
 
 .info-value {
   font-size: 14px;
-  color: #2c3e50;
-  font-weight: 500;
+  color: #1e293b;
+  font-weight: 600;
 }
 
 .section-content {
-  color: #606266;
+  color: #475569;
   line-height: 1.8;
   margin: 0;
-  padding: 15px;
-  background: #f5f7fa;
-  border-radius: 8px;
+  padding: 16px;
+  background: #f0fdf4;
+  border-radius: 14px;
+  font-size: 14px;
 }
 
 .publisher-info {
-  background: #f5f7fa;
+  background: #f0fdf4;
   padding: 20px;
-  border-radius: 8px;
+  border-radius: 14px;
 }
 
 .publisher-item {
   display: flex;
-  margin-bottom: 15px;
+  margin-bottom: 14px;
 }
 
 .publisher-item:last-child {
@@ -486,12 +492,13 @@ export default {
 }
 
 .publisher-label {
-  color: #909399;
+  color: #94a3b8;
   min-width: 100px;
+  font-size: 14px;
 }
 
 .publisher-value {
-  color: #2c3e50;
+  color: #1e293b;
   font-weight: 500;
 }
 
@@ -503,29 +510,42 @@ export default {
 
 .detail-actions {
   display: flex;
-  gap: 15px;
-  padding-top: 30px;
-  border-top: 1px solid #f0f0f0;
+  gap: 14px;
+  padding-top: 28px;
+  border-top: 1px solid #f1f5f9;
   flex-wrap: wrap;
 }
 
 .detail-actions .el-button {
   flex: 1;
   height: 45px;
-  font-size: 16px;
+  font-size: 15px;
+  border-radius: 14px;
+}
+.detail-actions .el-button--primary {
+  background: linear-gradient(135deg, #67d2b5, #34d399);
+  border-color: #34d399;
+}
+.detail-actions .el-button--primary:hover {
+  background: linear-gradient(135deg, #5bc4a2, #2bbd86);
+  border-color: #2bbd86;
+}
+.detail-actions .el-button--primary:active {
+  background: linear-gradient(135deg, #4cb894, #22ad78);
+  border-color: #22ad78;
 }
 
 .empty-state {
   text-align: center;
   padding: 80px 20px;
-  color: #909399;
+  color: #94a3b8;
 }
 
 .empty-state i {
   font-size: 64px;
   margin-bottom: 20px;
   display: block;
-  color: #f56c6c;
+  color: #f59e0b;
 }
 
 .empty-state p {
@@ -552,7 +572,7 @@ export default {
   }
   
   .salary-value {
-    font-size: 20px;
+    font-size: 22px;
   }
   
   .info-grid {
