@@ -41,7 +41,7 @@
           <el-input
             v-model="searchKeyword"
             placeholder="搜索兼职名称"
-            prefix-icon="el-icon-search"
+            :prefix-icon="Search"
             size="large"
             style="width: 320px;"
             @keyup.enter.native="handleSearch"
@@ -61,7 +61,7 @@
           <el-table-column prop="title" label="兼职名称" min-width="200" />
           <el-table-column prop="categoryName" label="分类" width="100" />
           <el-table-column prop="salary" label="薪资" width="120">
-            <template slot-scope="scope">
+            <template v-slot="scope">
               {{ scope.row.salary }}{{ scope.row.salaryType === 1 ? '元/小时' : scope.row.salaryType === 2 ? '元/天' : '元/月' }}
             </template>
           </el-table-column>
@@ -69,7 +69,7 @@
           <el-table-column prop="recruitCount" label="招聘人数" width="100" />
           <el-table-column prop="applyCount" label="已报名" width="100" />
           <el-table-column prop="status" label="审核状态" width="120">
-            <template slot-scope="scope">
+            <template v-slot="scope">
               <span v-if="scope.row.status === 0" class="tag tag-pending">待审核</span>
               <span v-else-if="scope.row.status === 1" class="tag tag-active">已通过</span>
               <span v-else-if="scope.row.status === 2" class="tag tag-rejected">已拒绝</span>
@@ -78,7 +78,7 @@
             </template>
           </el-table-column>
           <el-table-column prop="rejectReason" label="拒绝/下架原因" width="200">
-            <template slot-scope="scope">
+            <template v-slot="scope">
               <span v-if="scope.row.status === 3" class="offline-reason">管理员强制下架</span>
               <span v-else-if="scope.row.status === 2 && scope.row.rejectReason" class="reject-reason">{{ scope.row.rejectReason }}</span>
               <span v-else-if="scope.row.status === 2 && !scope.row.rejectReason" class="reject-reason">信息不符合要求</span>
@@ -86,12 +86,12 @@
             </template>
           </el-table-column>
           <el-table-column prop="createTime" label="发布时间" width="150">
-            <template slot-scope="scope">
+            <template v-slot="scope">
               {{ formatTime(scope.row.createTime) }}
             </template>
           </el-table-column>
           <el-table-column label="操作" width="200">
-            <template slot-scope="scope">
+            <template v-slot="scope">
               <el-button class="btn-edit" size="small" @click="editJob(scope.row)">编辑</el-button>
               <el-button class="btn-delete" size="small" @click="deleteJob(scope.row.id)">删除</el-button>
             </template>
@@ -113,7 +113,7 @@
     <!-- 编辑兼职对话框 -->
     <el-dialog
       :title="'编辑兼职'"
-      :visible.sync="dialogVisible"
+      v-model="dialogVisible"
       width="540px"
       :close-on-click-modal="false"
     >
@@ -131,22 +131,26 @@
           <el-input-number v-model="editForm.recruitCount" :min="1" :max="100"></el-input-number>
         </el-form-item>
       </el-form>
-      <span slot="footer" class="dialog-footer">
+      <template #footer><span class="dialog-footer">
         <el-button class="btn-cancel" @click="dialogVisible = false">取消</el-button>
         <el-button class="btn-confirm" @click="saveEdit">确定</el-button>
-      </span>
+      </span></template>
     </el-dialog>
   </div>
 </template>
 
 <script>
 import MerchantNavbar from '@/components/MerchantNavbar.vue'
+import { Search } from '@element-plus/icons-vue'
 import { jobApi } from '@/api'
 
 export default {
   name: 'MerchantManageJobs',
   components: {
     MerchantNavbar
+  },
+  setup() {
+    return { Search }
   },
   data() {
     return {
@@ -403,18 +407,18 @@ export default {
   align-items: center;
 }
 
-.job-filter ::v-deep .el-input__inner {
+.job-filter :deep(.el-input__inner) {
   border-color: #D0D5DD;
   border-radius: 6px;
   font-size: 13px;
 }
 
-.job-filter ::v-deep .el-input__inner:hover {
+.job-filter :deep(.el-input__inner:hover) {
   border-color: #8C9BA8;
 }
 
-.job-filter ::v-deep .el-input__inner:focus,
-.job-filter ::v-deep .el-input.is-focus .el-input__inner {
+.job-filter :deep(.el-input__inner:focus),
+.job-filter :deep(.el-input.is-focus .el-input__inner) {
   border-color: #6B95A8;
 }
 
@@ -454,7 +458,7 @@ export default {
 }
 
 /* ========== 表格覆盖 ========== */
-.manage-jobs-content ::v-deep .el-table th.el-table__cell {
+.manage-jobs-content :deep(.el-table th.el-table__cell) {
   background: #F8F9FB;
   color: #475569;
   font-weight: 500;
@@ -462,36 +466,36 @@ export default {
   border-bottom: 1px solid #e2e8f0;
 }
 
-.manage-jobs-content ::v-deep .el-table td.el-table__cell {
+.manage-jobs-content :deep(.el-table td.el-table__cell) {
   color: #1e3a5f;
   font-size: 13px;
   border-bottom: 1px solid #e2e8f0;
 }
 
-.manage-jobs-content ::v-deep .el-table__body tr:hover > td {
+.manage-jobs-content :deep(.el-table__body tr:hover > td) {
   background: #F8F9FB;
 }
 
-.manage-jobs-content ::v-deep .el-table::before {
+.manage-jobs-content :deep(.el-table::before) {
   background-color: transparent;
 }
 
 /* 特殊行样式 */
-.merchant-manage-jobs ::v-deep .rejected-job-row > td {
+.merchant-manage-jobs :deep(.rejected-job-row > td) {
   background: #FFF7F7;
   color: #8C9BA8;
 }
 
-.merchant-manage-jobs ::v-deep .rejected-job-row:hover > td {
+.merchant-manage-jobs :deep(.rejected-job-row:hover > td) {
   background: #FFF0F0 !important;
 }
 
-.merchant-manage-jobs ::v-deep .offline-job-row > td {
+.merchant-manage-jobs :deep(.offline-job-row > td) {
   background: #F8F9FB;
   color: #8C9BA8;
 }
 
-.merchant-manage-jobs ::v-deep .offline-job-row:hover > td {
+.merchant-manage-jobs :deep(.offline-job-row:hover > td) {
   background: #EAECF0 !important;
 }
 
@@ -519,27 +523,27 @@ export default {
 }
 
 /* ========== 对话框覆盖 ========== */
-.merchant-manage-jobs ::v-deep .el-dialog {
+.merchant-manage-jobs :deep(.el-dialog) {
   border-radius: 10px;
   overflow: hidden;
 }
 
-.merchant-manage-jobs ::v-deep .el-dialog__header {
+.merchant-manage-jobs :deep(.el-dialog__header) {
   padding: 20px 24px 16px;
   border-bottom: 1px solid #EAECF0;
 }
 
-.merchant-manage-jobs ::v-deep .el-dialog__title {
+.merchant-manage-jobs :deep(.el-dialog__title) {
   font-size: 16px;
   font-weight: 600;
   color: #1e3a5f;
 }
 
-.merchant-manage-jobs ::v-deep .el-dialog__body {
+.merchant-manage-jobs :deep(.el-dialog__body) {
   padding: 24px;
 }
 
-.merchant-manage-jobs ::v-deep .el-dialog__footer {
+.merchant-manage-jobs :deep(.el-dialog__footer) {
   padding: 16px 24px;
   border-top: 1px solid #EAECF0;
 }
@@ -577,12 +581,12 @@ export default {
 }
 
 /* 对话框内表单 */
-.merchant-manage-jobs ::v-deep .el-dialog .el-input__inner {
+.merchant-manage-jobs :deep(.el-dialog .el-input__inner) {
   border-color: #D0D5DD;
   border-radius: 6px;
 }
 
-.merchant-manage-jobs ::v-deep .el-dialog .el-form-item__label {
+.merchant-manage-jobs :deep(.el-dialog .el-form-item__label) {
   color: #5A6B7D;
   font-weight: 500;
 }

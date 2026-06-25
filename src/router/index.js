@@ -1,8 +1,5 @@
-import Vue from 'vue'
-import VueRouter from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 import store from '@/store'
-
-Vue.use(VueRouter)
 
 const routes = [
   {
@@ -149,27 +146,26 @@ const routes = [
   }
 ]
 
-const router = new VueRouter({
-  mode: 'history',
-  base: process.env.BASE_URL,
+const router = createRouter({
+  history: createWebHistory(process.env.BASE_URL),
   routes,
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) {
       return savedPosition
     } else {
-      return { x: 0, y: 0 }
+      return { top: 0, left: 0 }
     }
   }
 })
 
 router.beforeEach((to, from, next) => {
   document.title = to.meta.title || '校园兼职平台'
-  
+
   const isLogin = store.getters['user/isLogin']
   const isMerchant = store.getters['user/isMerchant']
   const isAdmin = store.getters['user/isAdmin']
   const isStudent = store.getters['user/isStudent']
-  
+
   // 如果用户已登录且访问登录页，重定向到首页
   if (to.path === '/login' && isLogin) {
     const redirect = to.query.redirect
@@ -180,7 +176,7 @@ router.beforeEach((to, from, next) => {
     }
     return
   }
-  
+
   if (to.meta.requiresAuth && !isLogin) {
     next({
       path: '/login',
@@ -188,7 +184,7 @@ router.beforeEach((to, from, next) => {
     })
     return
   }
-  
+
   // 根据用户类型重定向到对应页面
   if (to.meta.requiresMerchant && !isMerchant) {
     if (isStudent) {
@@ -200,7 +196,7 @@ router.beforeEach((to, from, next) => {
     }
     return
   }
-  
+
   if (to.meta.requiresAdmin && !isAdmin) {
     if (isStudent) {
       next('/student/jobs')
@@ -211,7 +207,7 @@ router.beforeEach((to, from, next) => {
     }
     return
   }
-  
+
   if (to.meta.requiresStudent && !isStudent) {
     if (isMerchant) {
       next('/merchant/dashboard')
@@ -222,27 +218,8 @@ router.beforeEach((to, from, next) => {
     }
     return
   }
-  
+
   next()
 })
-
-// 全局捕获导航重复错误
-const originalPush = VueRouter.prototype.push
-VueRouter.prototype.push = function push(location) {
-  return originalPush.call(this, location).catch(err => {
-    if (err.name !== 'NavigationDuplicated' && !err.message?.includes('Redirected')) {
-      return Promise.reject(err)
-    }
-  })
-}
-
-const originalReplace = VueRouter.prototype.replace
-VueRouter.prototype.replace = function replace(location) {
-  return originalReplace.call(this, location).catch(err => {
-    if (err.name !== 'NavigationDuplicated' && !err.message?.includes('Redirected')) {
-      return Promise.reject(err)
-    }
-  })
-}
 
 export default router

@@ -44,7 +44,7 @@
           v-model="searchQuery"
           :fetch-suggestions="querySearchAsync"
           placeholder="搜索活动名称或相关账号"
-          prefix-icon="el-icon-search"
+          :prefix-icon="Search"
           style="width: 300px; margin-right: 10px;"
           @select="handleActivitySelect"
         />
@@ -74,7 +74,7 @@
       <el-table :data="reports" style="width: 100%; margin-top: 20px;">
         <el-table-column prop="reporterName" label="举报人" />
         <el-table-column prop="reporterType" label="举报人类型">
-          <template slot-scope="scope">
+          <template v-slot="scope">
             <el-tag :type="scope.row.reporterType === 'student' ? 'info' : 'warning'" size="mini">
               {{ scope.row.reporterType === 'student' ? '学生' : scope.row.reporterType === 'merchant' ? '商家' : scope.row.reporterType }}
             </el-tag>
@@ -84,14 +84,14 @@
         <el-table-column prop="reportContent" label="举报内容" show-overflow-tooltip />
         <el-table-column prop="reportTime" label="举报时间" />
         <el-table-column prop="status" label="处理状态">
-          <template slot-scope="scope">
+          <template v-slot="scope">
             <el-tag :type="getReportStatusType(scope.row.status)">
               {{ getReportStatusText(scope.row.status) }}
             </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作">
-          <template slot-scope="scope">
+          <template v-slot="scope">
             <div class="action-buttons">
               <el-button size="small" @click="viewReportDetail(scope.row)">查看详情</el-button>
               <template v-if="scope.row.status === 'pending'">
@@ -116,39 +116,87 @@
     </div>
 
     <!-- 举报详情弹窗 -->
-    <el-dialog title="举报详情" :visible.sync="detailDialogVisible" width="600px">
-      <el-descriptions :column="2" border v-if="currentReport">
-        <el-descriptions-item label="举报人">{{ currentReport.reporterName }}</el-descriptions-item>
-        <el-descriptions-item label="举报人类型">
-          <el-tag :type="currentReport.reporterType === 'student' ? 'info' : 'warning'" size="small">
-            {{ currentReport.reporterType === 'student' ? '学生' : currentReport.reporterType === 'merchant' ? '商家' : currentReport.reporterType }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="举报人电话">{{ currentReport.reporterPhone || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="举报时间">{{ formatDateTime(currentReport.reportTime) }}</el-descriptions-item>
-        <el-descriptions-item label="被举报方">{{ currentReport.reportedAccount }}</el-descriptions-item>
-        <el-descriptions-item label="被举报类型">
-          <el-tag size="small">{{ currentReport.reportedType === 'job' ? '兼职岗位' : currentReport.reportedType === 'student' ? '学生' : currentReport.reportedType === 'merchant' ? '商家' : currentReport.reportedType }}</el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="举报类型">{{ currentReport.reportType || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="处理状态">
-          <el-tag :type="getReportStatusType(currentReport.status)">{{ getReportStatusText(currentReport.status) }}</el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="举报内容" :span="2">{{ currentReport.reportContent || '-' }}</el-descriptions-item>
-        <el-descriptions-item v-if="currentReport.evidence" label="证据截图" :span="2">
-          <a :href="currentReport.evidence" target="_blank" v-if="currentReport.evidence">{{ currentReport.evidence }}</a>
-          <span v-else>-</span>
-        </el-descriptions-item>
-        <el-descriptions-item v-if="currentReport.handleRemark" label="处理备注" :span="2">{{ currentReport.handleRemark }}</el-descriptions-item>
-        <el-descriptions-item v-if="currentReport.handleTime" label="处理时间" :span="2">{{ formatDateTime(currentReport.handleTime) }}</el-descriptions-item>
-      </el-descriptions>
-      <div slot="footer" class="dialog-footer">
+    <el-dialog title="举报详情" v-model="detailDialogVisible" width="700px">
+      <div v-if="currentReport" class="job-detail-content">
+        <div class="detail-section">
+          <h4 class="section-title">举报信息</h4>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="label">举报人：</span>
+              <span class="value">{{ currentReport.reporterName }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">举报人类型：</span>
+              <span class="value">
+                <el-tag :type="currentReport.reporterType === 'student' ? 'info' : 'warning'" size="small">
+                  {{ currentReport.reporterType === 'student' ? '学生' : currentReport.reporterType === 'merchant' ? '商家' : currentReport.reporterType }}
+                </el-tag>
+              </span>
+            </div>
+            <div class="detail-item">
+              <span class="label">举报人电话：</span>
+              <span class="value">{{ currentReport.reporterPhone || '-' }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">举报时间：</span>
+              <span class="value">{{ formatDateTime(currentReport.reportTime) }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">被举报方：</span>
+              <span class="value">{{ currentReport.reportedAccount }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">被举报类型：</span>
+              <span class="value">
+                <el-tag size="small">{{ currentReport.reportedType === 'job' ? '兼职岗位' : currentReport.reportedType === 'student' ? '学生' : currentReport.reportedType === 'merchant' ? '商家' : currentReport.reportedType }}</el-tag>
+              </span>
+            </div>
+            <div class="detail-item">
+              <span class="label">举报类型：</span>
+              <span class="value">{{ currentReport.reportType || '-' }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">处理状态：</span>
+              <span class="value">
+                <el-tag :type="getReportStatusType(currentReport.status)">{{ getReportStatusText(currentReport.status) }}</el-tag>
+              </span>
+            </div>
+          </div>
+          <div class="detail-text" style="margin-top: 16px;">
+            <p><strong>举报内容：</strong></p>
+            <div class="text-content">{{ currentReport.reportContent || '-' }}</div>
+          </div>
+        </div>
+
+        <div v-if="currentReport.evidence || currentReport.handleRemark || currentReport.handleTime" class="detail-section">
+          <h4 class="section-title">处理详情</h4>
+          <div class="detail-grid">
+            <div v-if="currentReport.evidence" class="detail-item">
+              <span class="label">证据截图：</span>
+              <span class="value">
+                <a v-if="currentReport.evidence" :href="currentReport.evidence" target="_blank">{{ currentReport.evidence }}</a>
+                <template v-else>-</template>
+              </span>
+            </div>
+            <div v-if="currentReport.handleTime" class="detail-item">
+              <span class="label">处理时间：</span>
+              <span class="value">{{ formatDateTime(currentReport.handleTime) }}</span>
+            </div>
+          </div>
+          <div v-if="currentReport.handleRemark" class="detail-text" style="margin-top: 16px;">
+            <p><strong>处理备注：</strong></p>
+            <div class="text-content">{{ currentReport.handleRemark }}</div>
+          </div>
+        </div>
+      </div>
+      <div v-else class="empty-tip">暂无详情</div>
+      <template #footer><div class="dialog-footer">
         <el-button @click="detailDialogVisible = false">关闭</el-button>
         <template v-if="currentReport && currentReport.status === 'pending'">
           <el-button type="warning" @click="detailDialogVisible = false; ignoreReport(currentReport)">忽略</el-button>
           <el-button type="primary" @click="detailDialogVisible = false; processReport(currentReport)">标记已处理</el-button>
         </template>
-      </div>
+      </div></template>
     </el-dialog>
   </div>
 </template>
@@ -601,7 +649,7 @@ export default {
 }
 
 /* ========== 霓虹风格 Element UI 覆盖 ========== */
-.admin-report-management ::v-deep .el-button--primary {
+.admin-report-management :deep(.el-button--primary) {
   background: linear-gradient(135deg, #ff006e, #8338ec) !important;
   border: none !important;
   border-radius: 8px !important;
@@ -610,35 +658,35 @@ export default {
   box-shadow: 0 0 20px rgba(255, 0, 110, 0.2) !important;
   transition: all 0.3s !important;
 }
-.admin-report-management ::v-deep .el-button--primary:hover {
+.admin-report-management :deep(.el-button--primary:hover) {
   box-shadow: 0 0 35px rgba(255, 0, 110, 0.4) !important;
   transform: translateY(-2px);
 }
-.admin-report-management ::v-deep .el-button--warning {
+.admin-report-management :deep(.el-button--warning) {
   background: linear-gradient(135deg, #ffbe0b, #ff8c42) !important;
   border: none !important;
   border-radius: 8px !important;
   color: #fff !important;
   font-weight: 600 !important;
 }
-.admin-report-management ::v-deep .el-button--default {
+.admin-report-management :deep(.el-button--default) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 8px !important;
   color: rgba(255, 255, 255, 0.6) !important;
   transition: all 0.3s !important;
 }
-.admin-report-management ::v-deep .el-button--default:hover {
+.admin-report-management :deep(.el-button--default:hover) {
   border-color: rgba(255, 0, 110, 0.4) !important;
   color: #fff !important;
 }
-.admin-report-management ::v-deep .el-table {
+.admin-report-management :deep(.el-table) {
   background: transparent !important;
   color: #c4b8dc !important;
   border-radius: 12px;
   overflow: visible;
 }
-.admin-report-management ::v-deep .el-table th.el-table__cell {
+.admin-report-management :deep(.el-table th.el-table__cell) {
   background: rgba(42, 38, 62, 0.7) !important;
   color: #d0c4e8 !important;
   font-weight: 600 !important;
@@ -650,10 +698,10 @@ export default {
   backdrop-filter: blur(4px);
   transition: background 0.25s ease;
 }
-.admin-report-management ::v-deep .el-table thead {
+.admin-report-management :deep(.el-table thead) {
   position: relative;
 }
-.admin-report-management ::v-deep .el-table thead::after {
+.admin-report-management :deep(.el-table thead::after) {
   content: '';
   position: absolute;
   left: 0;
@@ -664,7 +712,7 @@ export default {
   pointer-events: none;
   z-index: 2;
 }
-.admin-report-management ::v-deep .el-table td.el-table__cell {
+.admin-report-management :deep(.el-table td.el-table__cell) {
   background: transparent !important;
   color: #b8acd0 !important;
   border-bottom: none !important;
@@ -672,156 +720,236 @@ export default {
   padding: 16px 16px !important;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.admin-report-management ::v-deep .el-table td.el-table__cell:first-child {
+.admin-report-management :deep(.el-table td.el-table__cell:first-child) {
   padding-left: 20px !important;
 }
-.admin-report-management ::v-deep .el-table .el-table__body {
+.admin-report-management :deep(.el-table .el-table__body) {
   border-collapse: separate;
   border-spacing: 0 8px;
 }
-.admin-report-management ::v-deep .el-table .el-table__body tr.el-table__row {
+.admin-report-management :deep(.el-table .el-table__body tr.el-table__row) {
   background: transparent;
   border-radius: 10px;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02);
 }
-.admin-report-management ::v-deep .el-table .el-table__body tr.el-table__row td.el-table__cell {
+.admin-report-management :deep(.el-table .el-table__body tr.el-table__row td.el-table__cell) {
   background: transparent !important;
 }
-.admin-report-management ::v-deep .el-table .el-table__body tr.el-table__row:hover {
+.admin-report-management :deep(.el-table .el-table__body tr.el-table__row:hover) {
   transform: translateY(-2px);
   box-shadow:
     0 4px 20px rgba(131, 56, 236, 0.10),
     0 0 40px rgba(131, 56, 236, 0.04),
     0 0 0 1px rgba(131, 56, 236, 0.08);
 }
-.admin-report-management ::v-deep .el-table .el-table__body tr.el-table__row:hover td.el-table__cell {
+.admin-report-management :deep(.el-table .el-table__body tr.el-table__row:hover td.el-table__cell) {
   background: rgba(131, 56, 236, 0.03) !important;
   cursor: pointer;
 }
-.admin-report-management ::v-deep .el-table .el-table__body tr.el-table__row td.el-table__cell:first-child {
+.admin-report-management :deep(.el-table .el-table__body tr.el-table__row td.el-table__cell:first-child) {
   border-radius: 10px 0 0 10px;
 }
-.admin-report-management ::v-deep .el-table .el-table__body tr.el-table__row td.el-table__cell:last-child {
+.admin-report-management :deep(.el-table .el-table__body tr.el-table__row td.el-table__cell:last-child) {
   border-radius: 0 10px 10px 0;
 }
-.admin-report-management ::v-deep .el-table .el-table__body tr.el-table__row--striped td {
+.admin-report-management :deep(.el-table .el-table__body tr.el-table__row--striped td) {
   background: transparent !important;
 }
-.admin-report-management ::v-deep .el-table::before {
+.admin-report-management :deep(.el-table::before) {
   background: transparent !important;
 }
-.admin-report-management ::v-deep .el-table__empty-text {
+.admin-report-management :deep(.el-table__empty-text) {
   color: #5c4f7a !important;
 }
-.admin-report-management ::v-deep .el-table__body-wrapper {
+.admin-report-management :deep(.el-table__body-wrapper) {
   scrollbar-width: thin;
   scrollbar-color: rgba(131, 56, 236, 0.15) transparent;
   margin-top: 0;
 }
-.admin-report-management ::v-deep .el-table__body-wrapper::-webkit-scrollbar {
+.admin-report-management :deep(.el-table__body-wrapper::-webkit-scrollbar) {
   width: 4px;
   height: 4px;
 }
-.admin-report-management ::v-deep .el-table__body-wrapper::-webkit-scrollbar-track {
+.admin-report-management :deep(.el-table__body-wrapper::-webkit-scrollbar-track) {
   background: transparent;
 }
-.admin-report-management ::v-deep .el-table__body-wrapper::-webkit-scrollbar-thumb {
+.admin-report-management :deep(.el-table__body-wrapper::-webkit-scrollbar-thumb) {
   background: rgba(131, 56, 236, 0.2);
   border-radius: 4px;
 }
-.admin-report-management ::v-deep .el-tag {
+.admin-report-management :deep(.el-tag) {
   border-radius: 8px !important;
   font-weight: 500 !important;
 }
-.admin-report-management ::v-deep .el-tag--info {
+.admin-report-management :deep(.el-tag--info) {
   background: rgba(255, 255, 255, 0.04) !important;
   color: rgba(255, 255, 255, 0.5) !important;
   border: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
-.admin-report-management ::v-deep .el-tag--warning {
+.admin-report-management :deep(.el-tag--warning) {
   background: rgba(255, 190, 11, 0.08) !important;
   color: #ffbe0b !important;
   border: 1px solid rgba(255, 190, 11, 0.2) !important;
   box-shadow: 0 0 12px rgba(255, 190, 11, 0.08);
 }
-.admin-report-management ::v-deep .el-tag--success {
+.admin-report-management :deep(.el-tag--success) {
   background: rgba(0, 245, 212, 0.08) !important;
   color: #00f5d4 !important;
   border: 1px solid rgba(0, 245, 212, 0.2) !important;
   box-shadow: 0 0 12px rgba(0, 245, 212, 0.08);
 }
-.admin-report-management ::v-deep .el-input__inner {
+.admin-report-management :deep(.el-input__wrapper) {
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.admin-report-management :deep(.el-input__inner) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 8px !important;
   color: #fff !important;
 }
-.admin-report-management ::v-deep .el-input__inner:focus {
+.admin-report-management :deep(.el-input__inner:focus) {
   border-color: rgba(255, 0, 110, 0.4) !important;
   box-shadow: 0 0 15px rgba(255, 0, 110, 0.08) !important;
 }
-.admin-report-management ::v-deep .el-input__inner::placeholder {
+.admin-report-management :deep(.el-input__inner::placeholder) {
   color: rgba(255, 255, 255, 0.2) !important;
 }
-.admin-report-management ::v-deep .el-select .el-input__inner {
+.admin-report-management :deep(.el-select .el-input__wrapper) {
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.admin-report-management :deep(.el-select .el-input__inner) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
-.admin-report-management ::v-deep .el-date-editor .el-input__inner {
+.admin-report-management :deep(.el-date-editor .el-input__wrapper) {
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.admin-report-management :deep(.el-date-editor .el-input__inner) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 8px !important;
   color: #fff !important;
 }
-.admin-report-management ::v-deep .el-date-editor .el-input__inner:focus {
+.admin-report-management :deep(.el-date-editor .el-input__inner:focus) {
   border-color: rgba(255, 0, 110, 0.4) !important;
   box-shadow: 0 0 15px rgba(255, 0, 110, 0.08) !important;
 }
-.admin-report-management ::v-deep .el-date-editor--daterange {
+.admin-report-management :deep(.el-date-editor--daterange) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 8px !important;
 }
-.admin-report-management ::v-deep .el-date-editor--daterange .el-range-input {
+.admin-report-management :deep(.el-date-editor--daterange .el-range-input) {
   background: transparent !important;
   color: #fff !important;
   font-size: 13px !important;
 }
-.admin-report-management ::v-deep .el-date-editor--daterange .el-range-input::placeholder {
+.admin-report-management :deep(.el-date-editor--daterange .el-range-input::placeholder) {
   color: rgba(255, 255, 255, 0.2) !important;
 }
-.admin-report-management ::v-deep .el-date-editor--daterange .el-range-separator {
+.admin-report-management :deep(.el-date-editor--daterange .el-range-separator) {
   color: rgba(255, 255, 255, 0.2) !important;
   line-height: 28px !important;
 }
-.admin-report-management ::v-deep .el-date-editor--daterange .el-range__icon {
+.admin-report-management :deep(.el-date-editor--daterange .el-range__icon) {
   color: rgba(255, 255, 255, 0.2) !important;
 }
-.admin-report-management ::v-deep .el-date-editor .el-input__prefix,
-.admin-report-management ::v-deep .el-date-editor .el-input__suffix {
+.admin-report-management :deep(.el-date-editor .el-input__prefix),
+.admin-report-management :deep(.el-date-editor .el-input__suffix) {
   color: #5c4f7a !important;
 }
-.admin-report-management ::v-deep .el-dialog {
+.admin-report-management :deep(.el-dialog) {
   background: rgba(15, 15, 25, 0.95) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   border-radius: 16px !important;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5) !important;
 }
-.admin-report-management ::v-deep .el-dialog__title {
+.admin-report-management :deep(.el-dialog__title) {
   color: #fff !important;
 }
-.admin-report-management ::v-deep .el-dialog__header {
+.admin-report-management :deep(.el-dialog__header) {
   border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
-.admin-report-management ::v-deep .el-dialog__body {
+.admin-report-management :deep(.el-dialog__body) {
   color: rgba(255, 255, 255, 0.7) !important;
 }
-.admin-report-management ::v-deep .el-dialog__footer {
+.admin-report-management :deep(.el-dialog__footer) {
   border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
-.admin-report-management ::v-deep .el-pagination {
+
+/* ========== 详情弹窗样式 ========== */
+.job-detail-content {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.detail-section {
+  margin-bottom: 20px;
+}
+.detail-section:last-child {
+  margin-bottom: 0;
+}
+
+.section-title {
+  margin: 0 0 12px 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 16px;
+  color: #fff;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.detail-item {
+  display: flex;
+  align-items: flex-start;
+}
+
+.detail-item .label {
+  color: rgba(255, 255, 255, 0.5);
+  min-width: 80px;
+  flex-shrink: 0;
+}
+
+.detail-item .value {
+  color: rgba(255, 255, 255, 0.8);
+  word-break: break-word;
+}
+
+.detail-text {
+  color: rgba(255, 255, 255, 0.6);
+  line-height: 1.8;
+}
+
+.detail-text p {
+  margin: 0 0 8px 0;
+}
+
+.text-content {
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 6px;
+  white-space: pre-wrap;
+  margin-bottom: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.empty-tip {
+  text-align: center;
+  color: rgba(255, 255, 255, 0.4);
+  padding: 40px 0;
+}
+
+.admin-report-management :deep(.el-pagination) {
   font-weight: 400 !important;
   background: rgba(5, 3, 12, 0.5) !important;
   backdrop-filter: blur(8px) !important;
@@ -832,8 +960,8 @@ export default {
   align-items: center !important;
   box-shadow: 0 0 15px rgba(255, 0, 110, 0.03) !important;
 }
-.admin-report-management ::v-deep .el-pagination button,
-.admin-report-management ::v-deep .el-pager li {
+.admin-report-management :deep(.el-pagination button,
+.admin-report-management :deep(.el-pager li)) {
   background: transparent !important;
   color: rgba(255, 255, 255, 0.35) !important;
   border: none !important;
@@ -844,40 +972,27 @@ export default {
   border-radius: 6px !important;
   transition: all 0.3s ease !important;
 }
-.admin-report-management ::v-deep .el-pager li:hover {
+.admin-report-management :deep(.el-pager li:hover) {
   color: rgba(255, 255, 255, 0.7) !important;
   background: rgba(30, 20, 50, 0.4) !important;
 }
-.admin-report-management ::v-deep .el-pager li.active {
+.admin-report-management :deep(.el-pager li.active) {
   color: #00f5d4 !important;
   font-weight: 600 !important;
   background: rgba(0, 245, 212, 0.04) !important;
   box-shadow: 0 0 14px rgba(0, 245, 212, 0.12), 0 0 30px rgba(0, 245, 212, 0.04) !important;
   text-shadow: 0 0 10px rgba(0, 245, 212, 0.3) !important;
 }
-.admin-report-management ::v-deep .el-pagination .el-input__inner {
+.admin-report-management :deep(.el-pagination .el-input__inner) {
   background: rgba(5, 3, 12, 0.5) !important;
   border: 1px solid rgba(40, 25, 65, 0.3) !important;
   color: rgba(255, 255, 255, 0.6) !important;
   height: 26px !important;
   border-radius: 6px !important;
 }
-.admin-report-management ::v-deep .el-pagination .el-input__inner:focus {
+.admin-report-management :deep(.el-pagination .el-input__inner:focus) {
   border-color: rgba(0, 245, 212, 0.3) !important;
   box-shadow: 0 0 12px rgba(0, 245, 212, 0.06) !important;
-}
-.admin-report-management ::v-deep .el-descriptions__title {
-  color: #fff !important;
-}
-.admin-report-management ::v-deep .el-descriptions__label {
-  background: rgba(255, 255, 255, 0.03) !important;
-  color: rgba(255, 255, 255, 0.5) !important;
-  border: 1px solid rgba(255, 255, 255, 0.04) !important;
-}
-.admin-report-management ::v-deep .el-descriptions__content {
-  background: transparent !important;
-  color: rgba(255, 255, 255, 0.7) !important;
-  border: 1px solid rgba(255, 255, 255, 0.04) !important;
 }
 
 /* ========== 响应式 ========== */
@@ -915,22 +1030,25 @@ export default {
     flex-direction: column;
     gap: 6px;
   }
-  .admin-report-management ::v-deep .el-table {
+  .admin-report-management :deep(.el-table) {
     overflow-x: auto !important;
+  }
+  .detail-grid {
+    grid-template-columns: 1fr;
   }
 }
 @media (max-width: 480px) {
-  .admin-report-management ::v-deep .el-dialog {
+  .admin-report-management :deep(.el-dialog) {
     width: 95% !important;
     border-radius: 16px !important;
   }
-  .admin-report-management ::v-deep .el-dialog__body {
+  .admin-report-management :deep(.el-dialog__body) {
     padding: 16px 20px !important;
   }
-  .admin-report-management ::v-deep .el-dialog__header {
+  .admin-report-management :deep(.el-dialog__header) {
     padding: 16px 20px 12px !important;
   }
-  .admin-report-management ::v-deep .el-dialog__footer {
+  .admin-report-management :deep(.el-dialog__footer) {
     padding: 12px 20px !important;
   }
 }

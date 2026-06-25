@@ -43,7 +43,7 @@
         <el-input
           v-model="searchQuery"
           placeholder="搜索兼职标题"
-          prefix-icon="el-icon-search"
+          :prefix-icon="Search"
           style="width: 300px; margin-right: 10px;"
         />
         <el-select v-model="jobType" placeholder="兼职类型" style="width: 120px; margin-right: 10px;">
@@ -76,21 +76,21 @@
         <el-table-column prop="title" label="标题" />
         <el-table-column prop="merchantName" label="商家" />
         <el-table-column prop="type" label="类型">
-          <template slot-scope="scope">
+          <template v-slot="scope">
             <el-tag size="mini">{{ scope.row.type }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="salary" label="薪资" />
         <el-table-column prop="publishTime" label="发布时间" />
         <el-table-column prop="auditStatus" label="审核状态">
-          <template slot-scope="scope">
+          <template v-slot="scope">
             <el-tag :type="getAuditStatusType(scope.row.auditStatus)">
               {{ getAuditStatusText(scope.row.auditStatus) }}
             </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作">
-          <template slot-scope="scope">
+          <template v-slot="scope">
             <div class="action-buttons">
               <el-button size="small" @click="viewJobDetail(scope.row)">查看详情</el-button>
               <template v-if="scope.row.auditStatus === 'pending'">
@@ -117,7 +117,7 @@
       </div>
 
       <!-- 兼职详情弹窗 -->
-      <el-dialog title="兼职详情" :visible.sync="jobDetailVisible" width="700px">
+      <el-dialog title="兼职详情" v-model="jobDetailVisible" width="700px">
         <div v-loading="jobDetailLoading">
           <div v-if="jobDetail" class="job-detail-content">
             <div class="detail-section">
@@ -218,9 +218,9 @@
           </div>
           <div v-else class="empty-tip">暂无详情</div>
         </div>
-        <span slot="footer" class="dialog-footer">
+        <template #footer><span class="dialog-footer">
           <el-button @click="jobDetailVisible = false">关闭</el-button>
-        </span>
+        </span></template>
       </el-dialog>
     </div>
   </div>
@@ -228,12 +228,16 @@
 
 <script>
 import AdminNavbar from '@/components/AdminNavbar.vue'
+import { Search } from '@element-plus/icons-vue'
 import { adminApi } from '@/api/index.js'
 
 export default {
   name: 'AdminJobManagement',
   components: {
     AdminNavbar
+  },
+  setup() {
+    return { Search }
   },
   data() {
     return {
@@ -674,7 +678,7 @@ export default {
 }
 
 /* ========== 霓虹风格 Element UI 覆盖 ========== */
-.admin-job-management ::v-deep .el-button--primary {
+.admin-job-management :deep(.el-button--primary) {
   background: linear-gradient(135deg, #ff006e, #8338ec) !important;
   border: none !important;
   border-radius: 8px !important;
@@ -683,11 +687,11 @@ export default {
   box-shadow: 0 0 20px rgba(255, 0, 110, 0.2) !important;
   transition: all 0.3s !important;
 }
-.admin-job-management ::v-deep .el-button--primary:hover {
+.admin-job-management :deep(.el-button--primary:hover) {
   box-shadow: 0 0 35px rgba(255, 0, 110, 0.4) !important;
   transform: translateY(-2px);
 }
-.admin-job-management ::v-deep .el-button--danger {
+.admin-job-management :deep(.el-button--danger) {
   background: linear-gradient(135deg, #ff006e, #dc2626) !important;
   border: none !important;
   border-radius: 8px !important;
@@ -695,34 +699,34 @@ export default {
   font-weight: 600 !important;
   box-shadow: 0 0 20px rgba(255, 0, 110, 0.2) !important;
 }
-.admin-job-management ::v-deep .el-button--danger:hover {
+.admin-job-management :deep(.el-button--danger:hover) {
   box-shadow: 0 0 35px rgba(255, 0, 110, 0.4) !important;
 }
-.admin-job-management ::v-deep .el-button--warning {
+.admin-job-management :deep(.el-button--warning) {
   background: linear-gradient(135deg, #ffbe0b, #ff8c42) !important;
   border: none !important;
   border-radius: 8px !important;
   color: #fff !important;
   font-weight: 600 !important;
 }
-.admin-job-management ::v-deep .el-button--default {
+.admin-job-management :deep(.el-button--default) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 8px !important;
   color: rgba(255, 255, 255, 0.6) !important;
   transition: all 0.3s !important;
 }
-.admin-job-management ::v-deep .el-button--default:hover {
+.admin-job-management :deep(.el-button--default:hover) {
   border-color: rgba(255, 0, 110, 0.4) !important;
   color: #fff !important;
 }
-.admin-job-management ::v-deep .el-table {
+.admin-job-management :deep(.el-table) {
   background: transparent !important;
   color: #c4b8dc !important;
   border-radius: 12px;
   overflow: visible;
 }
-.admin-job-management ::v-deep .el-table th.el-table__cell {
+.admin-job-management :deep(.el-table th.el-table__cell) {
   background: rgba(42, 38, 62, 0.7) !important;
   color: #d0c4e8 !important;
   font-weight: 600 !important;
@@ -734,10 +738,10 @@ export default {
   backdrop-filter: blur(4px);
   transition: background 0.25s ease;
 }
-.admin-job-management ::v-deep .el-table thead {
+.admin-job-management :deep(.el-table thead) {
   position: relative;
 }
-.admin-job-management ::v-deep .el-table thead::after {
+.admin-job-management :deep(.el-table thead::after) {
   content: '';
   position: absolute;
   left: 0;
@@ -748,7 +752,7 @@ export default {
   pointer-events: none;
   z-index: 2;
 }
-.admin-job-management ::v-deep .el-table td.el-table__cell {
+.admin-job-management :deep(.el-table td.el-table__cell) {
   background: transparent !important;
   color: #b8acd0 !important;
   border-bottom: none !important;
@@ -756,160 +760,172 @@ export default {
   padding: 16px 16px !important;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.admin-job-management ::v-deep .el-table td.el-table__cell:first-child {
+.admin-job-management :deep(.el-table td.el-table__cell:first-child) {
   padding-left: 20px !important;
 }
-.admin-job-management ::v-deep .el-table .el-table__body {
+.admin-job-management :deep(.el-table .el-table__body) {
   border-collapse: separate;
   border-spacing: 0 8px;
 }
-.admin-job-management ::v-deep .el-table .el-table__body tr.el-table__row {
+.admin-job-management :deep(.el-table .el-table__body tr.el-table__row) {
   background: transparent;
   border-radius: 10px;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02);
 }
-.admin-job-management ::v-deep .el-table .el-table__body tr.el-table__row td.el-table__cell {
+.admin-job-management :deep(.el-table .el-table__body tr.el-table__row td.el-table__cell) {
   background: transparent !important;
 }
-.admin-job-management ::v-deep .el-table .el-table__body tr.el-table__row:hover {
+.admin-job-management :deep(.el-table .el-table__body tr.el-table__row:hover) {
   transform: translateY(-2px);
   box-shadow:
     0 4px 20px rgba(131, 56, 236, 0.10),
     0 0 40px rgba(131, 56, 236, 0.04),
     0 0 0 1px rgba(131, 56, 236, 0.08);
 }
-.admin-job-management ::v-deep .el-table .el-table__body tr.el-table__row:hover td.el-table__cell {
+.admin-job-management :deep(.el-table .el-table__body tr.el-table__row:hover td.el-table__cell) {
   background: rgba(131, 56, 236, 0.03) !important;
   cursor: pointer;
 }
-.admin-job-management ::v-deep .el-table .el-table__body tr.el-table__row td.el-table__cell:first-child {
+.admin-job-management :deep(.el-table .el-table__body tr.el-table__row td.el-table__cell:first-child) {
   border-radius: 10px 0 0 10px;
 }
-.admin-job-management ::v-deep .el-table .el-table__body tr.el-table__row td.el-table__cell:last-child {
+.admin-job-management :deep(.el-table .el-table__body tr.el-table__row td.el-table__cell:last-child) {
   border-radius: 0 10px 10px 0;
 }
-.admin-job-management ::v-deep .el-table .el-table__body tr.el-table__row--striped td {
+.admin-job-management :deep(.el-table .el-table__body tr.el-table__row--striped td) {
   background: transparent !important;
 }
-.admin-job-management ::v-deep .el-table::before {
+.admin-job-management :deep(.el-table::before) {
   background: transparent !important;
 }
-.admin-job-management ::v-deep .el-table__empty-text {
+.admin-job-management :deep(.el-table__empty-text) {
   color: #5c4f7a !important;
 }
-.admin-job-management ::v-deep .el-table__body-wrapper {
+.admin-job-management :deep(.el-table__body-wrapper) {
   scrollbar-width: thin;
   scrollbar-color: rgba(131, 56, 236, 0.15) transparent;
   margin-top: 0;
 }
-.admin-job-management ::v-deep .el-table__body-wrapper::-webkit-scrollbar {
+.admin-job-management :deep(.el-table__body-wrapper::-webkit-scrollbar) {
   width: 4px;
   height: 4px;
 }
-.admin-job-management ::v-deep .el-table__body-wrapper::-webkit-scrollbar-track {
+.admin-job-management :deep(.el-table__body-wrapper::-webkit-scrollbar-track) {
   background: transparent;
 }
-.admin-job-management ::v-deep .el-table__body-wrapper::-webkit-scrollbar-thumb {
+.admin-job-management :deep(.el-table__body-wrapper::-webkit-scrollbar-thumb) {
   background: rgba(131, 56, 236, 0.2);
   border-radius: 4px;
 }
-.admin-job-management ::v-deep .el-tag {
+.admin-job-management :deep(.el-tag) {
   border-radius: 8px !important;
   border: 1px solid rgba(255, 255, 255, 0.06) !important;
   background: rgba(255, 255, 255, 0.04) !important;
   color: rgba(255, 255, 255, 0.6) !important;
   font-weight: 500 !important;
 }
-.admin-job-management ::v-deep .el-tag--warning {
+.admin-job-management :deep(.el-tag--warning) {
   background: rgba(255, 190, 11, 0.08) !important;
   color: #ffbe0b !important;
   border-color: rgba(255, 190, 11, 0.2) !important;
   box-shadow: 0 0 12px rgba(255, 190, 11, 0.08);
 }
-.admin-job-management ::v-deep .el-tag--success {
+.admin-job-management :deep(.el-tag--success) {
   background: rgba(0, 245, 212, 0.08) !important;
   color: #00f5d4 !important;
   border-color: rgba(0, 245, 212, 0.2) !important;
   box-shadow: 0 0 12px rgba(0, 245, 212, 0.08);
 }
-.admin-job-management ::v-deep .el-tag--danger {
+.admin-job-management :deep(.el-tag--danger) {
   background: rgba(255, 0, 110, 0.08) !important;
   color: #ff006e !important;
   border-color: rgba(255, 0, 110, 0.2) !important;
   box-shadow: 0 0 12px rgba(255, 0, 110, 0.08);
 }
-.admin-job-management ::v-deep .el-input__inner {
+.admin-job-management :deep(.el-input__wrapper) {
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.admin-job-management :deep(.el-input__inner) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 8px !important;
   color: #fff !important;
 }
-.admin-job-management ::v-deep .el-input__inner:focus {
+.admin-job-management :deep(.el-input__inner:focus) {
   border-color: rgba(255, 0, 110, 0.4) !important;
   box-shadow: 0 0 15px rgba(255, 0, 110, 0.08) !important;
 }
-.admin-job-management ::v-deep .el-input__inner::placeholder {
+.admin-job-management :deep(.el-input__inner::placeholder) {
   color: rgba(255, 255, 255, 0.2) !important;
 }
-.admin-job-management ::v-deep .el-select .el-input__inner {
+.admin-job-management :deep(.el-select .el-input__wrapper) {
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.admin-job-management :deep(.el-select .el-input__inner) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
-.admin-job-management ::v-deep .el-date-editor .el-input__inner {
+.admin-job-management :deep(.el-date-editor .el-input__wrapper) {
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.admin-job-management :deep(.el-date-editor .el-input__inner) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 8px !important;
   color: #fff !important;
 }
-.admin-job-management ::v-deep .el-date-editor .el-input__inner:focus {
+.admin-job-management :deep(.el-date-editor .el-input__inner:focus) {
   border-color: rgba(255, 0, 110, 0.4) !important;
   box-shadow: 0 0 15px rgba(255, 0, 110, 0.08) !important;
 }
-.admin-job-management ::v-deep .el-date-editor--daterange {
+.admin-job-management :deep(.el-date-editor--daterange) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 8px !important;
 }
-.admin-job-management ::v-deep .el-date-editor--daterange .el-range-input {
+.admin-job-management :deep(.el-date-editor--daterange .el-range-input) {
   background: transparent !important;
   color: #fff !important;
   font-size: 13px !important;
 }
-.admin-job-management ::v-deep .el-date-editor--daterange .el-range-input::placeholder {
+.admin-job-management :deep(.el-date-editor--daterange .el-range-input::placeholder) {
   color: rgba(255, 255, 255, 0.2) !important;
 }
-.admin-job-management ::v-deep .el-date-editor--daterange .el-range-separator {
+.admin-job-management :deep(.el-date-editor--daterange .el-range-separator) {
   color: rgba(255, 255, 255, 0.2) !important;
   line-height: 28px !important;
 }
-.admin-job-management ::v-deep .el-date-editor--daterange .el-range__icon {
+.admin-job-management :deep(.el-date-editor--daterange .el-range__icon) {
   color: rgba(255, 255, 255, 0.2) !important;
 }
-.admin-job-management ::v-deep .el-date-editor .el-input__prefix,
-.admin-job-management ::v-deep .el-date-editor .el-input__suffix {
+.admin-job-management :deep(.el-date-editor .el-input__prefix),
+.admin-job-management :deep(.el-date-editor .el-input__suffix) {
   color: #5c4f7a !important;
 }
-.admin-job-management ::v-deep .el-dialog {
+.admin-job-management :deep(.el-dialog) {
   background: rgba(15, 15, 25, 0.95) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   border-radius: 16px !important;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5) !important;
 }
-.admin-job-management ::v-deep .el-dialog__title {
+.admin-job-management :deep(.el-dialog__title) {
   color: #fff !important;
 }
-.admin-job-management ::v-deep .el-dialog__header {
+.admin-job-management :deep(.el-dialog__header) {
   border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
-.admin-job-management ::v-deep .el-dialog__body {
+.admin-job-management :deep(.el-dialog__body) {
   color: rgba(255, 255, 255, 0.7) !important;
 }
-.admin-job-management ::v-deep .el-dialog__footer {
+.admin-job-management :deep(.el-dialog__footer) {
   border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
-.admin-job-management ::v-deep .el-pagination {
+.admin-job-management :deep(.el-pagination) {
   font-weight: 400 !important;
   background: rgba(5, 3, 12, 0.5) !important;
   backdrop-filter: blur(8px) !important;
@@ -920,8 +936,8 @@ export default {
   align-items: center !important;
   box-shadow: 0 0 15px rgba(255, 0, 110, 0.03) !important;
 }
-.admin-job-management ::v-deep .el-pagination button,
-.admin-job-management ::v-deep .el-pager li {
+.admin-job-management :deep(.el-pagination button,
+.admin-job-management :deep(.el-pager li)) {
   background: transparent !important;
   color: rgba(255, 255, 255, 0.35) !important;
   border: none !important;
@@ -932,25 +948,25 @@ export default {
   border-radius: 6px !important;
   transition: all 0.3s ease !important;
 }
-.admin-job-management ::v-deep .el-pager li:hover {
+.admin-job-management :deep(.el-pager li:hover) {
   color: rgba(255, 255, 255, 0.7) !important;
   background: rgba(30, 20, 50, 0.4) !important;
 }
-.admin-job-management ::v-deep .el-pager li.active {
+.admin-job-management :deep(.el-pager li.active) {
   color: #00f5d4 !important;
   font-weight: 600 !important;
   background: rgba(0, 245, 212, 0.04) !important;
   box-shadow: 0 0 14px rgba(0, 245, 212, 0.12), 0 0 30px rgba(0, 245, 212, 0.04) !important;
   text-shadow: 0 0 10px rgba(0, 245, 212, 0.3) !important;
 }
-.admin-job-management ::v-deep .el-pagination .el-input__inner {
+.admin-job-management :deep(.el-pagination .el-input__inner) {
   background: rgba(5, 3, 12, 0.5) !important;
   border: 1px solid rgba(40, 25, 65, 0.3) !important;
   color: rgba(255, 255, 255, 0.6) !important;
   height: 26px !important;
   border-radius: 6px !important;
 }
-.admin-job-management ::v-deep .el-pagination .el-input__inner:focus {
+.admin-job-management :deep(.el-pagination .el-input__inner:focus) {
   border-color: rgba(0, 245, 212, 0.3) !important;
   box-shadow: 0 0 12px rgba(0, 245, 212, 0.06) !important;
 }
@@ -1069,16 +1085,16 @@ export default {
     flex-direction: column;
     gap: 6px;
   }
-  .admin-job-management ::v-deep .el-table {
+  .admin-job-management :deep(.el-table) {
     overflow-x: auto !important;
   }
 }
 @media (max-width: 480px) {
-  .admin-job-management ::v-deep .el-dialog {
+  .admin-job-management :deep(.el-dialog) {
     width: 95% !important;
     border-radius: 16px !important;
   }
-  .admin-job-management ::v-deep .el-dialog__body {
+  .admin-job-management :deep(.el-dialog__body) {
     padding: 16px 20px !important;
   }
 }

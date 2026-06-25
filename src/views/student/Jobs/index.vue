@@ -35,9 +35,9 @@
           
           <div class="filter-section">
             <div class="filter-row">
-              <div class="filter-item">
-                <span class="filter-label">薪资范围：</span>
-                <el-select v-model="filter.minSalary" placeholder="不限" @change="handleFilterChange">
+              <div class="filter-group">
+                <span class="filter-label">💰 薪资范围</span>
+                <el-select v-model="filter.minSalary" placeholder="不限" @change="handleFilterChange" class="filter-select">
                   <el-option label="不限" :value="null" />
                   <el-option label="50元/天以上" :value="50" />
                   <el-option label="100元/天以上" :value="100" />
@@ -45,9 +45,11 @@
                 </el-select>
               </div>
               
-              <div class="filter-item">
-                <span class="filter-label">结算方式：</span>
-                <el-select v-model="filter.settlementType" placeholder="不限" @change="handleFilterChange">
+              <div class="filter-divider"></div>
+              
+              <div class="filter-group">
+                <span class="filter-label">💳 结算方式</span>
+                <el-select v-model="filter.settlementType" placeholder="不限" @change="handleFilterChange" class="filter-select">
                   <el-option label="不限" :value="null" />
                   <el-option label="日结" value="日结" />
                   <el-option label="周结" value="周结" />
@@ -55,9 +57,11 @@
                 </el-select>
               </div>
               
-              <div class="filter-item">
-                <span class="filter-label">排序方式：</span>
-                <el-select v-model="filter.sortBy" placeholder="发布时间" @change="handleFilterChange">
+              <div class="filter-divider"></div>
+              
+              <div class="filter-group">
+                <span class="filter-label">📊 排序方式</span>
+                <el-select v-model="filter.sortBy" placeholder="发布时间" @change="handleFilterChange" class="filter-select">
                   <el-option label="发布时间" value="createTime" />
                   <el-option label="薪资高低" value="salary" />
                 </el-select>
@@ -146,7 +150,7 @@
     <Footer />
 
     <!-- 举报弹窗 -->
-    <el-dialog title="举报兼职" :visible.sync="reportDialogVisible" width="500px">
+    <el-dialog title="举报兼职" v-model="reportDialogVisible" width="500px">
       <el-form :model="reportForm" :rules="reportRules" ref="reportForm" label-width="100px">
         <el-form-item label="兼职标题">
           <div>{{ currentReportJob?.title || '-' }}</div>
@@ -177,10 +181,10 @@
           />
         </el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <template #footer><div class="dialog-footer">
         <el-button @click="reportDialogVisible = false">取消</el-button>
         <el-button type="primary" @click="submitReport" :loading="reportLoading">提交举报</el-button>
-      </div>
+      </div></template>
     </el-dialog>
   </div>
 </template>
@@ -567,7 +571,7 @@ export default {
 
 .filter-section {
   background: #fff;
-  padding: 18px 22px;
+  padding: 16px 24px;
   border-radius: 18px;
   box-shadow: 0 2px 16px rgba(0,0,0,0.04);
   margin-bottom: 18px;
@@ -575,20 +579,37 @@ export default {
 
 .filter-row {
   display: flex;
-  gap: 24px;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
 }
 
-.filter-item {
+.filter-group {
+  flex: 1;
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
 }
 
 .filter-label {
   color: #64748b;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.filter-select {
+  width: 100%;
+}
+
+.filter-divider {
+  width: 1px;
+  height: 44px;
+  background: #e2e8f0;
+  margin: 0 20px;
+  flex-shrink: 0;
+  align-self: center;
 }
 
 .jobs-list {
@@ -791,13 +812,23 @@ export default {
     flex-direction: column;
     gap: 12px;
   }
-  
-  .filter-item {
-    width: 100%;
+
+  .filter-group {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
   }
-  
-  .filter-item .el-select {
-    flex: 1;
+
+  .filter-label {
+    min-width: 64px;
+    flex-shrink: 0;
+  }
+
+  .filter-divider {
+    width: 100%;
+    height: 1px;
+    margin: 4px 0;
+    flex-shrink: 0;
   }
   
   .job-cards {

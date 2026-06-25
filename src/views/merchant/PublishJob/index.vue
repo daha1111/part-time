@@ -392,7 +392,7 @@ export default {
   border-top: 1px solid #e2e8f0;
 }
 
-.form-actions ::v-deep .el-form-item__content {
+.form-actions :deep(.el-form-item__content) {
   display: flex;
   gap: 12px;
 }
@@ -438,15 +438,15 @@ export default {
 
 /* ========== 全局覆盖 Element UI 组件 ========== */
 /* 表单标签 */
-.publish-job-form ::v-deep .el-form-item__label {
+.publish-job-form :deep(.el-form-item__label) {
   color: #475569;
   font-weight: 500;
   font-size: 13px;
 }
 
 /* 输入框 */
-.publish-job-form ::v-deep .el-input__inner,
-.publish-job-form ::v-deep .el-textarea__inner {
+.publish-job-form :deep(.el-input__inner),
+.publish-job-form :deep(.el-textarea__inner) {
   border-color: #e2e8f0;
   border-radius: 6px;
   color: #1e3a5f;
@@ -454,49 +454,49 @@ export default {
   transition: border-color 0.2s;
 }
 
-.publish-job-form ::v-deep .el-input__inner:hover,
-.publish-job-form ::v-deep .el-textarea__inner:hover {
+.publish-job-form :deep(.el-input__inner:hover),
+.publish-job-form :deep(.el-textarea__inner:hover) {
   border-color: #cbd5e1;
 }
 
-.publish-job-form ::v-deep .el-input__inner:focus,
-.publish-job-form ::v-deep .el-textarea__inner:focus,
-.publish-job-form ::v-deep .el-input.is-focus .el-input__inner {
+.publish-job-form :deep(.el-input__inner:focus),
+.publish-job-form :deep(.el-textarea__inner:focus),
+.publish-job-form :deep(.el-input.is-focus .el-input__inner) {
   border-color: #64748b;
 }
 
-.publish-job-form ::v-deep .el-textarea__inner {
+.publish-job-form :deep(.el-textarea__inner) {
   font-family: inherit;
 }
 
 /* Select 下拉框 */
-.publish-job-form ::v-deep .el-select .el-input__inner {
+.publish-job-form :deep(.el-select .el-input__inner) {
   border-color: #e2e8f0;
 }
 
 /* Input Number */
-.publish-job-form ::v-deep .el-input-number .el-input__inner {
+.publish-job-form :deep(.el-input-number .el-input__inner) {
   border-color: #e2e8f0;
 }
 
 /* Radio */
-.publish-job-form ::v-deep .el-radio__input.is-checked .el-radio__inner {
+.publish-job-form :deep(.el-radio__input.is-checked .el-radio__inner) {
   border-color: #1e3a5f;
   background: #1e3a5f;
 }
 
-.publish-job-form ::v-deep .el-radio__input.is-checked + .el-radio__label {
+.publish-job-form :deep(.el-radio__input.is-checked + .el-radio__label) {
   color: #1e3a5f;
 }
 
 /* 必填星号 */
-.publish-job-form ::v-deep .el-form-item.is-required .el-form-item__label::before {
+.publish-job-form :deep(.el-form-item.is-required .el-form-item__label::before) {
   color: #ff8c42;
 }
 
 /* 校验错误 */
-.publish-job-form ::v-deep .el-form-item.is-error .el-input__inner,
-.publish-job-form ::v-deep .el-form-item.is-error .el-textarea__inner {
+.publish-job-form :deep(.el-form-item.is-error .el-input__inner),
+.publish-job-form :deep(.el-form-item.is-error .el-textarea__inner) {
   border-color: #FF4D4F;
 }
 
@@ -516,7 +516,7 @@ export default {
     padding: 20px 16px;
   }
   
-  .form-actions ::v-deep .el-form-item__content {
+  .form-actions :deep(.el-form-item__content) {
     flex-wrap: wrap;
   }
   

@@ -104,7 +104,7 @@
                 size="large"
                 :class="{ 'cute-input': registerForm.userType !== '2', 'm-input': registerForm.userType === '2' }"
               >
-                <template slot="prefix">
+                <template #prefix>
                   <span v-if="registerForm.userType === '2'" class="m-input-prefix"><i class="el-icon-user"></i></span>
                   <span v-else class="input-emoji">👤</span>
                 </template>
@@ -118,7 +118,7 @@
                 size="large"
                 :class="{ 'cute-input': registerForm.userType !== '2', 'm-input': registerForm.userType === '2' }"
               >
-                <template slot="prefix">
+                <template #prefix>
                   <span v-if="registerForm.userType === '2'" class="m-input-prefix"><i class="el-icon-postcard"></i></span>
                   <span v-else class="input-emoji">📝</span>
                 </template>
@@ -132,7 +132,7 @@
                 size="large"
                 :class="{ 'cute-input': registerForm.userType !== '2', 'm-input': registerForm.userType === '2' }"
               >
-                <template slot="prefix">
+                <template #prefix>
                   <span v-if="registerForm.userType === '2'" class="m-input-prefix"><i class="el-icon-mobile-phone"></i></span>
                   <span v-else class="input-emoji">📱</span>
                 </template>
@@ -148,7 +148,7 @@
                 show-password
                 :class="{ 'cute-input': registerForm.userType !== '2', 'm-input': registerForm.userType === '2' }"
               >
-                <template slot="prefix">
+                <template #prefix>
                   <span v-if="registerForm.userType === '2'" class="m-input-prefix"><i class="el-icon-lock"></i></span>
                   <span v-else class="input-emoji">🔒</span>
                 </template>
@@ -164,7 +164,7 @@
                 show-password
                 :class="{ 'cute-input': registerForm.userType !== '2', 'm-input': registerForm.userType === '2' }"
               >
-                <template slot="prefix">
+                <template #prefix>
                   <span v-if="registerForm.userType === '2'" class="m-input-prefix"><i class="el-icon-lock"></i></span>
                   <span v-else class="input-emoji">🔐</span>
                 </template>
@@ -505,7 +505,7 @@ export default {
 }
 
 /* ========== 输入框 - 学生端 ========== */
-.cute-input ::v-deep .el-input__inner {
+.cute-input :deep(.el-input__inner) {
   border-radius: 16px;
   border: 2px solid #e2e8f0;
   background: #f8fafc;
@@ -515,16 +515,16 @@ export default {
   transition: all 0.3s;
   color: #334155;
 }
-.cute-input ::v-deep .el-input__inner:focus {
+.cute-input :deep(.el-input__inner:focus) {
   border-color: #67d2b5;
   background: #fff;
   box-shadow: 0 0 0 3px rgba(103, 210, 181, 0.12);
 }
-.cute-input ::v-deep .el-input__inner::placeholder {
+.cute-input :deep(.el-input__inner::placeholder) {
   color: #cbd5e1;
   font-size: 14px;
 }
-.cute-input ::v-deep .el-input__prefix {
+.cute-input :deep(.el-input__prefix) {
   left: 14px;
 }
 .input-emoji {
@@ -537,7 +537,7 @@ export default {
   display: flex !important;
   align-items: center;
 }
-.cute-checkbox ::v-deep .el-checkbox__label {
+.cute-checkbox :deep(.el-checkbox__label) {
   font-size: 13px;
   color: #94a3b8;
   font-weight: 500;
@@ -546,7 +546,7 @@ export default {
   flex-wrap: wrap;
   gap: 2px;
 }
-.cute-checkbox ::v-deep .el-checkbox__inner {
+.cute-checkbox :deep(.el-checkbox__inner) {
   border-radius: 6px;
   border-color: #cbd5e1;
 }
@@ -591,7 +591,7 @@ export default {
 .register-btn:active {
   transform: translateY(0);
 }
-.register-btn ::v-deep span {
+.register-btn :deep(span) {
   color: #fff;
 }
 @keyframes gradientShift {
@@ -617,10 +617,10 @@ export default {
 }
 
 /* ========== 表单间距 ========== */
-.register-form ::v-deep .el-form-item {
+.register-form :deep(.el-form-item) {
   margin-bottom: 18px;
 }
-.register-form ::v-deep .el-form-item__error {
+.register-form :deep(.el-form-item__error) {
   padding-left: 4px;
 }
 
@@ -761,7 +761,7 @@ export default {
   font-size: 18px;
 }
 
-.m-input ::v-deep .el-input__inner {
+.m-input :deep(.el-input__inner) {
   border-radius: 6px;
   border: 1px solid #e2e8f0;
   background: #fff;
@@ -771,15 +771,15 @@ export default {
   color: #334155;
   transition: border-color 0.2s;
 }
-.m-input ::v-deep .el-input__inner:focus {
+.m-input :deep(.el-input__inner:focus) {
   border-color: #1e3a5f;
   box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.08);
 }
-.m-input ::v-deep .el-input__inner::placeholder {
+.m-input :deep(.el-input__inner::placeholder) {
   color: #cbd5e1;
   font-size: 13px;
 }
-.m-input ::v-deep .el-input__prefix {
+.m-input :deep(.el-input__prefix) {
   left: 12px;
 }
 .m-input-prefix {
@@ -815,13 +815,13 @@ export default {
   display: flex !important;
   align-items: center;
 }
-.m-checkbox ::v-deep .el-checkbox__label {
+.m-checkbox :deep(.el-checkbox__label) {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 2px;
 }
-.m-checkbox ::v-deep .el-checkbox__inner {
+.m-checkbox :deep(.el-checkbox__inner) {
   border-radius: 3px;
   border-color: #cbd5e1;
 }

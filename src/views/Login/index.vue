@@ -138,8 +138,8 @@
                 size="large"
                 class="admin-input"
               >
-                <template slot="prefix">
-                  <i class="el-icon-user admin-input-icon"></i>
+                <template #prefix>
+                  <el-icon class="admin-input-icon"><User /></el-icon>
                 </template>
               </el-input>
             </el-form-item>
@@ -153,8 +153,8 @@
                 show-password
                 class="admin-input"
               >
-                <template slot="prefix">
-                  <i class="el-icon-lock admin-input-icon"></i>
+                <template #prefix>
+                  <el-icon class="admin-input-icon"><Lock /></el-icon>
                 </template>
               </el-input>
             </el-form-item>
@@ -198,7 +198,7 @@
               <p class="m-brand-sub">高效匹配 · 快速到岗</p>
             </div>
             <span class="m-cert-badge">
-              <i class="el-icon-check"></i> 企业认证
+              <el-icon><Check /></el-icon> 企业认证
             </span>
           </div>
         </div>
@@ -245,8 +245,8 @@
                 size="large"
                 :class="{ 'cute-input': userType !== 'merchant', 'm-input': userType === 'merchant' }"
               >
-                <template slot="prefix">
-                  <span v-if="userType === 'merchant'" class="m-input-prefix"><i class="el-icon-user"></i></span>
+                <template #prefix>
+                  <el-icon v-if="userType === 'merchant'" class="m-input-icon"><User /></el-icon>
                   <span v-else class="input-emoji">👤</span>
                 </template>
               </el-input>
@@ -261,8 +261,8 @@
                 show-password
                 :class="{ 'cute-input': userType !== 'merchant', 'm-input': userType === 'merchant' }"
               >
-                <template slot="prefix">
-                  <span v-if="userType === 'merchant'" class="m-input-prefix"><i class="el-icon-lock"></i></span>
+                <template #prefix>
+                  <el-icon v-if="userType === 'merchant'" class="m-input-icon"><Lock /></el-icon>
                   <span v-else class="input-emoji">🔒</span>
                 </template>
               </el-input>
@@ -299,9 +299,15 @@
 
 <script>
 import { userApi } from '@/api'
+import { User, Lock, Check } from '@element-plus/icons-vue'
 
 export default {
   name: 'LoginPage',
+  components: {
+    User,
+    Lock,
+    Check
+  },
   data() {
     const validateUsername = (rule, value, callback) => {
       if (!value) {
@@ -608,26 +614,43 @@ export default {
 }
 
 /* ========== 输入框 ========== */
-.cute-input ::v-deep .el-input__inner {
+/* Element Plus 结构：.el-input > .el-input__wrapper > .el-input__inner */
+/* 需要同时重置 wrapper（去掉默认 box-shadow 边框）和 inner */
+.cute-input {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  display: block;
+}
+.cute-input :deep(.el-input__wrapper) {
   border-radius: 16px;
   border: 2px solid #e2e8f0;
   background: #f8fafc;
+  box-shadow: none !important;
+  transition: all 0.3s;
+  width: 100%;
+}
+.cute-input :deep(.el-input__wrapper:focus-within) {
+  border-color: #67d2b5;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(103, 210, 181, 0.12) !important;
+}
+.cute-input :deep(.el-input__inner) {
+  border: none !important;
+  border-radius: 0;
+  background: transparent;
   font-size: 15px;
   height: 48px;
   padding-left: 44px;
-  transition: all 0.3s;
   color: #334155;
+  box-shadow: none !important;
 }
-.cute-input ::v-deep .el-input__inner:focus {
-  border-color: #67d2b5;
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(103, 210, 181, 0.12);
-}
-.cute-input ::v-deep .el-input__inner::placeholder {
+.cute-input :deep(.el-input__inner::placeholder) {
   color: #cbd5e1;
   font-size: 14px;
 }
-.cute-input ::v-deep .el-input__prefix {
+.cute-input :deep(.el-input__prefix) {
   left: 14px;
 }
 .input-emoji {
@@ -643,12 +666,12 @@ export default {
   margin-bottom: 20px;
   padding: 0 4px;
 }
-.cute-checkbox ::v-deep .el-checkbox__label {
+.cute-checkbox :deep(.el-checkbox__label) {
   font-size: 13px;
   color: #94a3b8;
   font-weight: 500;
 }
-.cute-checkbox ::v-deep .el-checkbox__inner {
+.cute-checkbox :deep(.el-checkbox__inner) {
   border-radius: 6px;
   border-color: #cbd5e1;
 }
@@ -687,7 +710,7 @@ export default {
 .login-btn:active {
   transform: translateY(0);
 }
-.login-btn ::v-deep span {
+.login-btn :deep(span) {
   color: #fff;
 }
 @keyframes gradientShift {
@@ -910,9 +933,10 @@ export default {
   font-weight: 600;
   white-space: nowrap;
 }
-.m-cert-badge i {
+.m-cert-badge .el-icon {
   font-size: 12px;
   margin-right: 2px;
+  vertical-align: middle;
 }
 
 .merchant-mode .login-card {
@@ -955,31 +979,48 @@ export default {
   font-size: 18px;
 }
 
-.m-input ::v-deep .el-input__inner {
+/* 重置 el-input 外层包裹器 */
+.m-input {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  display: block;
+}
+.m-input :deep(.el-input__wrapper) {
   border-radius: 6px;
   border: 1px solid #e2e8f0;
   background: #fff;
+  box-shadow: none !important;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+.m-input :deep(.el-input__wrapper:focus-within) {
+  border-color: #1e3a5f;
+  box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.08) !important;
+}
+.m-input :deep(.el-input__inner) {
+  border: none !important;
+  border-radius: 0;
+  background: transparent;
   font-size: 14px;
   height: 44px;
   padding-left: 40px;
   color: #334155;
-  transition: border-color 0.2s;
+  box-shadow: none !important;
 }
-.m-input ::v-deep .el-input__inner:focus {
-  border-color: #1e3a5f;
-  box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.08);
-}
-.m-input ::v-deep .el-input__inner::placeholder {
+.m-input :deep(.el-input__inner::placeholder) {
   color: #cbd5e1;
   font-size: 13px;
 }
-.m-input ::v-deep .el-input__prefix {
+.m-input :deep(.el-input__prefix) {
   left: 12px;
 }
-.m-input-prefix {
+.m-input-icon {
   font-size: 15px;
   color: #94a3b8;
-  line-height: 44px;
+  display: flex;
+  align-items: center;
 }
 
 .merchant-mode .login-btn {
@@ -1543,58 +1584,80 @@ export default {
 }
 
 /* --- 管理端输入框 --- */
-.admin-input ::v-deep .el-input__inner {
+/* Element Plus 结构：.el-input > .el-input__wrapper > .el-input__inner */
+.admin-input {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  display: block !important;
+}
+.admin-input :deep(.el-input__wrapper) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 12px !important;
-  height: 50px !important;
-  font-size: 15px !important;
-  color: #fff !important;
-  padding-left: 44px !important;
+  box-shadow: none !important;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
-  letter-spacing: 1px;
+  width: 100%;
 }
-.admin-input ::v-deep .el-input__inner::placeholder {
-  color: rgba(255, 255, 255, 0.2) !important;
-  font-size: 13px !important;
-  letter-spacing: 1px;
-}
-.admin-input ::v-deep .el-input__inner:focus {
+.admin-input :deep(.el-input__wrapper:focus-within) {
   border-color: rgba(255, 0, 110, 0.5) !important;
   box-shadow: 0 0 20px rgba(255, 0, 110, 0.1), 0 0 40px rgba(131, 56, 236, 0.05) !important;
   background: rgba(255, 255, 255, 0.06) !important;
 }
-.admin-input ::v-deep .el-input__prefix {
+.admin-input :deep(.el-input__inner) {
+  border: none !important;
+  border-radius: 0;
+  background: transparent;
+  height: 50px !important;
+  font-size: 15px !important;
+  color: #fff !important;
+  padding-left: 44px !important;
+  letter-spacing: 1px;
+  box-shadow: none !important;
+}
+.admin-input :deep(.el-input__inner::placeholder) {
+  color: rgba(255, 255, 255, 0.2) !important;
+  font-size: 13px !important;
+  letter-spacing: 1px;
+}
+.admin-input :deep(.el-input__prefix) {
   left: 16px !important;
 }
 .admin-input-icon {
   font-size: 18px;
   color: rgba(255, 255, 255, 0.3);
-  line-height: 50px;
   transition: color 0.3s;
+  display: flex;
+  align-items: center;
 }
-.admin-input ::v-deep .el-input__inner:focus + .el-input__prefix .admin-input-icon,
+/* 聚焦时图标变霓虹粉 */
 .admin-input:focus-within .admin-input-icon {
   color: #ff006e;
 }
 
 /* 密码可见切换图标 */
-.admin-input ::v-deep .el-input__suffix {
-  right: 12px;
+.admin-input :deep(.el-input__suffix) {
+  right: 12px !important;
+  background: transparent !important;
 }
-.admin-input ::v-deep .el-input__suffix .el-icon-view,
-.admin-input ::v-deep .el-input__suffix .el-input__clear {
+.admin-input :deep(.el-input__suffix-inner) {
+  background: transparent !important;
+}
+.admin-input :deep(.el-input__suffix .el-icon-view),
+.admin-input :deep(.el-input__suffix .el-input__clear) {
   color: rgba(255, 255, 255, 0.2);
+  background: transparent !important;
 }
-.admin-input ::v-deep .el-input__suffix .el-icon-view:hover {
+.admin-input :deep(.el-input__suffix .el-icon-view:hover) {
   color: rgba(255, 255, 255, 0.5);
 }
 
 /* --- form-item 间距 --- */
-.admin-form ::v-deep .el-form-item {
+.admin-form :deep(.el-form-item) {
   margin-bottom: 18px;
 }
-.admin-form ::v-deep .el-form-item__error {
+.admin-form :deep(.el-form-item__error) {
   color: #ff006e;
   font-size: 12px;
   padding-left: 4px;
@@ -1609,12 +1672,12 @@ export default {
   padding: 0 4px;
   margin-bottom: 24px;
 }
-.admin-checkbox ::v-deep .el-checkbox__inner {
+.admin-checkbox :deep(.el-checkbox__inner) {
   background: transparent !important;
   border-color: rgba(255, 255, 255, 0.2) !important;
   border-radius: 4px;
 }
-.admin-checkbox ::v-deep .el-checkbox__input.is-checked .el-checkbox__inner {
+.admin-checkbox :deep(.el-checkbox__input.is-checked .el-checkbox__inner) {
   background: linear-gradient(135deg, #ff006e, #8338ec) !important;
   border-color: transparent !important;
 }
@@ -1677,7 +1740,7 @@ export default {
 .admin-login-btn:active {
   transform: translateY(-1px) scale(0.98);
 }
-.admin-login-btn ::v-deep span {
+.admin-login-btn :deep(span) {
   position: relative;
   z-index: 1;
   color: #fff;
@@ -1765,7 +1828,7 @@ export default {
   .admin-role-selector {
     padding: 0 20px;
   }
-  .admin-input ::v-deep .el-input__inner {
+  .admin-input :deep(.el-input__inner) {
     height: 46px !important;
     font-size: 14px !important;
   }

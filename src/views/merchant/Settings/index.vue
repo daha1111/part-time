@@ -386,16 +386,16 @@ export default {
 }
 
 /* ========== Tab 标签页覆盖 ========== */
-.settings-content ::v-deep .el-tabs__header {
+.settings-content :deep(.el-tabs__header) {
   margin: 0 0 24px 0;
   border-bottom: 1px solid #EAECF0;
 }
 
-.settings-content ::v-deep .el-tabs__nav-wrap::after {
+.settings-content :deep(.el-tabs__nav-wrap::after) {
   background-color: transparent;
 }
 
-.settings-content ::v-deep .el-tabs__item {
+.settings-content :deep(.el-tabs__item) {
   font-size: 14px;
   font-weight: 500;
   color: #94a3b8;
@@ -405,30 +405,30 @@ export default {
   transition: all 0.2s;
 }
 
-.settings-content ::v-deep .el-tabs__item:hover {
+.settings-content :deep(.el-tabs__item:hover) {
   color: #475569;
 }
 
-.settings-content ::v-deep .el-tabs__item.is-active {
+.settings-content :deep(.el-tabs__item.is-active) {
   color: #1e3a5f;
   font-weight: 600;
 }
 
-.settings-content ::v-deep .el-tabs__active-bar {
+.settings-content :deep(.el-tabs__active-bar) {
   background-color: #6B95A8;
   height: 2px;
   border-radius: 1px;
 }
 
 /* ========== 表单覆盖 ========== */
-.settings-content ::v-deep .el-form-item__label {
+.settings-content :deep(.el-form-item__label) {
   color: #475569;
   font-weight: 500;
   font-size: 13px;
 }
 
-.settings-content ::v-deep .el-input__inner,
-.settings-content ::v-deep .el-textarea__inner {
+.settings-content :deep(.el-input__inner),
+.settings-content :deep(.el-textarea__inner) {
   border-color: #e2e8f0;
   border-radius: 6px;
   color: #1e3a5f;
@@ -436,43 +436,43 @@ export default {
   transition: border-color 0.2s;
 }
 
-.settings-content ::v-deep .el-input__inner:hover,
-.settings-content ::v-deep .el-textarea__inner:hover {
+.settings-content :deep(.el-input__inner:hover),
+.settings-content :deep(.el-textarea__inner:hover) {
   border-color: #cbd5e1;
 }
 
-.settings-content ::v-deep .el-input__inner:focus,
-.settings-content ::v-deep .el-textarea__inner:focus,
-.settings-content ::v-deep .el-input.is-focus .el-input__inner {
+.settings-content :deep(.el-input__inner:focus),
+.settings-content :deep(.el-textarea__inner:focus),
+.settings-content :deep(.el-input.is-focus .el-input__inner) {
   border-color: #64748b;
 }
 
-.settings-content ::v-deep .el-textarea__inner {
+.settings-content :deep(.el-textarea__inner) {
   font-family: inherit;
 }
 
-.settings-content ::v-deep .el-form-item {
+.settings-content :deep(.el-form-item) {
   margin-bottom: 20px;
 }
 
 /* 必填星号 */
-.settings-content ::v-deep .el-form-item.is-required .el-form-item__label::before {
+.settings-content :deep(.el-form-item.is-required .el-form-item__label::before) {
   color: #ff8c42;
 }
 
 /* 校验错误 */
-.settings-content ::v-deep .el-form-item.is-error .el-input__inner,
-.settings-content ::v-deep .el-form-item.is-error .el-textarea__inner {
+.settings-content :deep(.el-form-item.is-error .el-input__inner),
+.settings-content :deep(.el-form-item.is-error .el-textarea__inner) {
   border-color: #FF4D4F;
 }
 
 /* ========== Switch 覆盖 ========== */
-.settings-content ::v-deep .el-switch__core {
+.settings-content :deep(.el-switch__core) {
   border-color: #cbd5e1;
   background-color: #cbd5e1;
 }
 
-.settings-content ::v-deep .el-switch.is-checked .el-switch__core {
+.settings-content :deep(.el-switch.is-checked .el-switch__core) {
   border-color: #1e3a5f;
   background-color: #1e3a5f;
 }

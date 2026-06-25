@@ -8,7 +8,7 @@
           <h2 class="home-title">兼职市场</h2>
           <p class="home-subtitle">浏览适合你的校园兼职岗位</p>
         </div>
-        <el-button type="primary" icon="el-icon-document" @click="goToApplications">
+        <el-button type="primary" :icon="Document" @click="goToApplications">
           我的预定
         </el-button>
       </div>
@@ -136,7 +136,7 @@
     <Footer />
 
     <!-- 举报弹窗 -->
-    <el-dialog title="举报兼职" :visible.sync="reportDialogVisible" width="500px" @click.stop>
+    <el-dialog title="举报兼职" v-model="reportDialogVisible" width="500px" @click.stop>
       <el-form :model="reportForm" :rules="reportRules" ref="reportForm" label-width="100px">
         <el-form-item label="兼职标题">
           <div>{{ currentReportJob?.title || '-' }}</div>
@@ -167,10 +167,10 @@
           />
         </el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <template #footer><div class="dialog-footer">
         <el-button @click="reportDialogVisible = false">取消</el-button>
         <el-button type="primary" @click="submitReport" :loading="reportLoading">提交举报</el-button>
-      </div>
+      </div></template>
     </el-dialog>
   </div>
 </template>

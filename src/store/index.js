@@ -1,9 +1,6 @@
-import Vue from 'vue'
-import Vuex from 'vuex'
+import { createStore } from 'vuex'
 import user from './modules/user'
 import booking from './modules/booking'
-
-Vue.use(Vuex)
 
 const state = {
   loading: false
@@ -25,7 +22,7 @@ const getters = {
   loading: state => state.loading
 }
 
-export default new Vuex.Store({
+export default createStore({
   modules: {
     user,
     booking

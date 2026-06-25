@@ -49,7 +49,7 @@
             <el-table :data="carousels" v-loading="carouselLoading" style="width: 100%;">
               <el-table-column prop="id" label="ID" />
               <el-table-column label="图片">
-                <template slot-scope="scope">
+                <template v-slot="scope">
                   <el-image :src="scope.row.image" fit="cover" style="width: 100px; height: 60px;" :preview-src-list="[scope.row.image]"></el-image>
                 </template>
               </el-table-column>
@@ -57,12 +57,12 @@
               <el-table-column prop="linkValue" label="链接" />
               <el-table-column prop="sort" label="排序" />
               <el-table-column prop="status" label="状态">
-                <template slot-scope="scope">
+                <template v-slot="scope">
                   <el-switch v-model="scope.row.status" @change="updateCarouselStatus(scope.row)" />
                 </template>
               </el-table-column>
               <el-table-column label="操作">
-                <template slot-scope="scope">
+                <template v-slot="scope">
                   <el-button size="small" @click="editCarousel(scope.row)">编辑</el-button>
                   <el-button size="small" type="danger" @click="deleteCarousel(scope.row)">删除</el-button>
                 </template>
@@ -72,7 +72,7 @@
         </el-tab-pane>
         
         <!-- 轮播图编辑对话框 -->
-        <el-dialog :title="carouselForm.id ? '编辑轮播图' : '添加轮播图'" :visible.sync="carouselDialogVisible" width="600px">
+        <el-dialog :title="carouselForm.id ? '编辑轮播图' : '添加轮播图'" v-model="carouselDialogVisible" width="600px">
           <el-form :model="carouselForm" :rules="carouselRules" ref="carouselFormRef" label-width="100px">
             <el-form-item label="标题" prop="title">
               <el-input v-model="carouselForm.title" placeholder="请输入轮播图标题" />
@@ -97,10 +97,10 @@
               <el-switch v-model="carouselForm.status" :active-value="1" :inactive-value="0" />
             </el-form-item>
           </el-form>
-          <span slot="footer" class="dialog-footer">
+          <template #footer><span class="dialog-footer">
             <el-button @click="carouselDialogVisible = false">取消</el-button>
             <el-button type="primary" @click="saveCarousel">确定</el-button>
-          </span>
+          </span></template>
         </el-dialog>
 
         <el-tab-pane label="兼职类型管理" name="jobType">
@@ -113,12 +113,12 @@
               <el-table-column prop="id" label="ID" />
               <el-table-column prop="name" label="类型名称" />
               <el-table-column prop="status" label="状态">
-                <template slot-scope="scope">
+                <template v-slot="scope">
                   <el-switch v-model="scope.row.status" @change="updateJobTypeStatus(scope.row)" />
                 </template>
               </el-table-column>
               <el-table-column label="操作">
-                <template slot-scope="scope">
+                <template v-slot="scope">
                   <el-button size="small" @click="editJobType(scope.row)">编辑</el-button>
                   <el-button size="small" type="danger" @click="deleteJobType(scope.row)">删除</el-button>
                 </template>
@@ -531,7 +531,7 @@ export default {
 }
 
 /* ========== 霓虹风格 Element UI 覆盖 ========== */
-.admin-system-settings ::v-deep .el-button--primary {
+.admin-system-settings :deep(.el-button--primary) {
   background: linear-gradient(135deg, #ff006e, #8338ec) !important;
   border: none !important;
   border-radius: 8px !important;
@@ -540,22 +540,22 @@ export default {
   box-shadow: 0 0 20px rgba(255, 0, 110, 0.2) !important;
   transition: all 0.3s !important;
 }
-.admin-system-settings ::v-deep .el-button--primary:hover {
+.admin-system-settings :deep(.el-button--primary:hover) {
   box-shadow: 0 0 35px rgba(255, 0, 110, 0.4) !important;
   transform: translateY(-2px);
 }
-.admin-system-settings ::v-deep .el-button--default {
+.admin-system-settings :deep(.el-button--default) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 8px !important;
   color: rgba(255, 255, 255, 0.6) !important;
   transition: all 0.3s !important;
 }
-.admin-system-settings ::v-deep .el-button--default:hover {
+.admin-system-settings :deep(.el-button--default:hover) {
   border-color: rgba(255, 0, 110, 0.4) !important;
   color: #fff !important;
 }
-.admin-system-settings ::v-deep .el-button--danger {
+.admin-system-settings :deep(.el-button--danger) {
   background: linear-gradient(135deg, #ff006e, #dc2626) !important;
   border: none !important;
   border-radius: 8px !important;
@@ -563,16 +563,16 @@ export default {
   font-weight: 600 !important;
   box-shadow: 0 0 20px rgba(255, 0, 110, 0.2) !important;
 }
-.admin-system-settings ::v-deep .el-button--danger:hover {
+.admin-system-settings :deep(.el-button--danger:hover) {
   box-shadow: 0 0 35px rgba(255, 0, 110, 0.4) !important;
 }
-.admin-system-settings ::v-deep .el-table {
+.admin-system-settings :deep(.el-table) {
   background: transparent !important;
   color: #c4b8dc !important;
   border-radius: 12px;
   overflow: visible;
 }
-.admin-system-settings ::v-deep .el-table th.el-table__cell {
+.admin-system-settings :deep(.el-table th.el-table__cell) {
   background: rgba(42, 38, 62, 0.7) !important;
   color: #d0c4e8 !important;
   font-weight: 600 !important;
@@ -584,10 +584,10 @@ export default {
   backdrop-filter: blur(4px);
   transition: background 0.25s ease;
 }
-.admin-system-settings ::v-deep .el-table thead {
+.admin-system-settings :deep(.el-table thead) {
   position: relative;
 }
-.admin-system-settings ::v-deep .el-table thead::after {
+.admin-system-settings :deep(.el-table thead::after) {
   content: '';
   position: absolute;
   left: 0;
@@ -598,7 +598,7 @@ export default {
   pointer-events: none;
   z-index: 2;
 }
-.admin-system-settings ::v-deep .el-table td.el-table__cell {
+.admin-system-settings :deep(.el-table td.el-table__cell) {
   background: transparent !important;
   color: #b8acd0 !important;
   border-bottom: none !important;
@@ -606,142 +606,150 @@ export default {
   padding: 16px 16px !important;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.admin-system-settings ::v-deep .el-table td.el-table__cell:first-child {
+.admin-system-settings :deep(.el-table td.el-table__cell:first-child) {
   padding-left: 20px !important;
 }
-.admin-system-settings ::v-deep .el-table .el-table__body {
+.admin-system-settings :deep(.el-table .el-table__body) {
   border-collapse: separate;
   border-spacing: 0 8px;
 }
-.admin-system-settings ::v-deep .el-table .el-table__body tr.el-table__row {
+.admin-system-settings :deep(.el-table .el-table__body tr.el-table__row) {
   background: transparent;
   border-radius: 10px;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02);
 }
-.admin-system-settings ::v-deep .el-table .el-table__body tr.el-table__row td.el-table__cell {
+.admin-system-settings :deep(.el-table .el-table__body tr.el-table__row td.el-table__cell) {
   background: transparent !important;
 }
-.admin-system-settings ::v-deep .el-table .el-table__body tr.el-table__row:hover {
+.admin-system-settings :deep(.el-table .el-table__body tr.el-table__row:hover) {
   transform: translateY(-2px);
   box-shadow:
     0 4px 20px rgba(131, 56, 236, 0.10),
     0 0 40px rgba(131, 56, 236, 0.04),
     0 0 0 1px rgba(131, 56, 236, 0.08);
 }
-.admin-system-settings ::v-deep .el-table .el-table__body tr.el-table__row:hover td.el-table__cell {
+.admin-system-settings :deep(.el-table .el-table__body tr.el-table__row:hover td.el-table__cell) {
   background: rgba(131, 56, 236, 0.03) !important;
   cursor: pointer;
 }
-.admin-system-settings ::v-deep .el-table .el-table__body tr.el-table__row td.el-table__cell:first-child {
+.admin-system-settings :deep(.el-table .el-table__body tr.el-table__row td.el-table__cell:first-child) {
   border-radius: 10px 0 0 10px;
 }
-.admin-system-settings ::v-deep .el-table .el-table__body tr.el-table__row td.el-table__cell:last-child {
+.admin-system-settings :deep(.el-table .el-table__body tr.el-table__row td.el-table__cell:last-child) {
   border-radius: 0 10px 10px 0;
 }
-.admin-system-settings ::v-deep .el-table .el-table__body tr.el-table__row--striped td {
+.admin-system-settings :deep(.el-table .el-table__body tr.el-table__row--striped td) {
   background: transparent !important;
 }
-.admin-system-settings ::v-deep .el-table::before {
+.admin-system-settings :deep(.el-table::before) {
   background: transparent !important;
 }
-.admin-system-settings ::v-deep .el-table__empty-text {
+.admin-system-settings :deep(.el-table__empty-text) {
   color: #5c4f7a !important;
 }
-.admin-system-settings ::v-deep .el-table__body-wrapper {
+.admin-system-settings :deep(.el-table__body-wrapper) {
   scrollbar-width: thin;
   scrollbar-color: rgba(131, 56, 236, 0.15) transparent;
   margin-top: 0;
 }
-.admin-system-settings ::v-deep .el-table__body-wrapper::-webkit-scrollbar {
+.admin-system-settings :deep(.el-table__body-wrapper::-webkit-scrollbar) {
   width: 4px;
   height: 4px;
 }
-.admin-system-settings ::v-deep .el-table__body-wrapper::-webkit-scrollbar-track {
+.admin-system-settings :deep(.el-table__body-wrapper::-webkit-scrollbar-track) {
   background: transparent;
 }
-.admin-system-settings ::v-deep .el-table__body-wrapper::-webkit-scrollbar-thumb {
+.admin-system-settings :deep(.el-table__body-wrapper::-webkit-scrollbar-thumb) {
   background: rgba(131, 56, 236, 0.2);
   border-radius: 4px;
 }
-.admin-system-settings ::v-deep .el-input__inner {
+.admin-system-settings :deep(.el-input__wrapper) {
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.admin-system-settings :deep(.el-input__inner) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 8px !important;
   color: #fff !important;
 }
-.admin-system-settings ::v-deep .el-input__inner:focus {
+.admin-system-settings :deep(.el-input__inner:focus) {
   border-color: rgba(255, 0, 110, 0.4) !important;
   box-shadow: 0 0 15px rgba(255, 0, 110, 0.08) !important;
 }
-.admin-system-settings ::v-deep .el-input__inner::placeholder {
+.admin-system-settings :deep(.el-input__inner::placeholder) {
   color: rgba(255, 255, 255, 0.2) !important;
 }
-.admin-system-settings ::v-deep .el-textarea__inner {
+.admin-system-settings :deep(.el-textarea__inner) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 8px !important;
   color: #fff !important;
 }
-.admin-system-settings ::v-deep .el-textarea__inner:focus {
+.admin-system-settings :deep(.el-textarea__inner:focus) {
   border-color: rgba(255, 0, 110, 0.4) !important;
   box-shadow: 0 0 15px rgba(255, 0, 110, 0.08) !important;
 }
-.admin-system-settings ::v-deep .el-textarea__inner::placeholder {
+.admin-system-settings :deep(.el-textarea__inner::placeholder) {
   color: rgba(255, 255, 255, 0.2) !important;
 }
-.admin-system-settings ::v-deep .el-select .el-input__inner {
+.admin-system-settings :deep(.el-select .el-input__wrapper) {
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.admin-system-settings :deep(.el-select .el-input__inner) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
-.admin-system-settings ::v-deep .el-dialog {
+.admin-system-settings :deep(.el-dialog) {
   background: rgba(15, 15, 25, 0.95) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   border-radius: 16px !important;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5) !important;
 }
-.admin-system-settings ::v-deep .el-dialog__title {
+.admin-system-settings :deep(.el-dialog__title) {
   color: #fff !important;
 }
-.admin-system-settings ::v-deep .el-dialog__header {
+.admin-system-settings :deep(.el-dialog__header) {
   border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
-.admin-system-settings ::v-deep .el-dialog__body {
+.admin-system-settings :deep(.el-dialog__body) {
   color: rgba(255, 255, 255, 0.7) !important;
 }
-.admin-system-settings ::v-deep .el-dialog__footer {
+.admin-system-settings :deep(.el-dialog__footer) {
   border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
-.admin-system-settings ::v-deep .el-tabs__header {
+.admin-system-settings :deep(.el-tabs__header) {
   border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
-.admin-system-settings ::v-deep .el-tabs__item {
+.admin-system-settings :deep(.el-tabs__item) {
   color: rgba(255, 255, 255, 0.4) !important;
   font-weight: 500 !important;
 }
-.admin-system-settings ::v-deep .el-tabs__item:hover {
+.admin-system-settings :deep(.el-tabs__item:hover) {
   color: rgba(255, 255, 255, 0.7) !important;
 }
-.admin-system-settings ::v-deep .el-tabs__item.is-active {
+.admin-system-settings :deep(.el-tabs__item.is-active) {
   color: #fff !important;
 }
-.admin-system-settings ::v-deep .el-tabs__active-bar {
+.admin-system-settings :deep(.el-tabs__active-bar) {
   background: linear-gradient(90deg, #ff006e, #8338ec) !important;
   height: 2px !important;
 }
-.admin-system-settings ::v-deep .el-switch__core {
+.admin-system-settings :deep(.el-switch__core) {
   border-color: rgba(255, 255, 255, 0.15) !important;
   background-color: rgba(255, 255, 255, 0.15) !important;
 }
-.admin-system-settings ::v-deep .el-switch.is-checked .el-switch__core {
+.admin-system-settings :deep(.el-switch.is-checked .el-switch__core) {
   border-color: #00f5d4 !important;
   background-color: #00f5d4 !important;
 }
-.admin-system-settings ::v-deep .el-form-item__label {
+.admin-system-settings :deep(.el-form-item__label) {
   color: rgba(255, 255, 255, 0.6) !important;
 }
-.admin-system-settings ::v-deep .el-pagination {
+.admin-system-settings :deep(.el-pagination) {
   font-weight: 400 !important;
   background: rgba(5, 3, 12, 0.5) !important;
   backdrop-filter: blur(8px) !important;
@@ -752,8 +760,8 @@ export default {
   align-items: center !important;
   box-shadow: 0 0 15px rgba(255, 0, 110, 0.03) !important;
 }
-.admin-system-settings ::v-deep .el-pagination button,
-.admin-system-settings ::v-deep .el-pager li {
+.admin-system-settings :deep(.el-pagination button),
+.admin-system-settings :deep(.el-pager li) {
   background: transparent !important;
   color: rgba(255, 255, 255, 0.35) !important;
   border: none !important;
@@ -764,25 +772,25 @@ export default {
   border-radius: 6px !important;
   transition: all 0.3s ease !important;
 }
-.admin-system-settings ::v-deep .el-pager li:hover {
+.admin-system-settings :deep(.el-pager li:hover) {
   color: rgba(255, 255, 255, 0.7) !important;
   background: rgba(30, 20, 50, 0.4) !important;
 }
-.admin-system-settings ::v-deep .el-pager li.active {
+.admin-system-settings :deep(.el-pager li.active) {
   color: #00f5d4 !important;
   font-weight: 600 !important;
   background: rgba(0, 245, 212, 0.04) !important;
   box-shadow: 0 0 14px rgba(0, 245, 212, 0.12), 0 0 30px rgba(0, 245, 212, 0.04) !important;
   text-shadow: 0 0 10px rgba(0, 245, 212, 0.3) !important;
 }
-.admin-system-settings ::v-deep .el-pagination .el-input__inner {
+.admin-system-settings :deep(.el-pagination .el-input__inner) {
   background: rgba(5, 3, 12, 0.5) !important;
   border: 1px solid rgba(40, 25, 65, 0.3) !important;
   color: rgba(255, 255, 255, 0.6) !important;
   height: 26px !important;
   border-radius: 6px !important;
 }
-.admin-system-settings ::v-deep .el-pagination .el-input__inner:focus {
+.admin-system-settings :deep(.el-pagination .el-input__inner:focus) {
   border-color: rgba(0, 245, 212, 0.3) !important;
   box-shadow: 0 0 12px rgba(0, 245, 212, 0.06) !important;
 }
@@ -800,7 +808,7 @@ export default {
     padding: 14px 16px;
     overflow-x: auto;
   }
-  .admin-system-settings ::v-deep .el-table {
+  .admin-system-settings :deep(.el-table) {
     overflow-x: auto !important;
   }
 }

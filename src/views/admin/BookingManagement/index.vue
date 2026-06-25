@@ -43,7 +43,7 @@
         <el-input
           v-model="searchQuery"
           placeholder="搜索学生姓名或兼职标题"
-          prefix-icon="el-icon-search"
+          :prefix-icon="Search"
           style="width: 300px; margin-right: 10px;"
         />
         <el-select v-model="bookingStatus" placeholder="预约状态" style="width: 120px; margin-right: 10px;">
@@ -72,14 +72,14 @@
         <el-table-column prop="merchantName" label="商家名称" />
         <el-table-column prop="bookingTime" label="预约时间" />
         <el-table-column prop="status" label="状态">
-          <template slot-scope="scope">
+          <template v-slot="scope">
             <el-tag :type="getBookingStatusType(scope.row.status)">
               {{ getBookingStatusText(scope.row.status) }}
             </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作">
-          <template slot-scope="scope">
+          <template v-slot="scope">
             <div class="action-buttons">
               <el-button size="small" @click="viewBookingDetail(scope.row)">查看详情</el-button>
               <el-button size="small" type="danger" @click="cancelBooking(scope.row)" v-if="scope.row.status !== 'cancelled'">
@@ -102,65 +102,102 @@
       </div>
 
       <!-- 详情弹窗 -->
-      <el-dialog title="预约详情" :visible.sync="detailDialogVisible" width="800px">
+      <el-dialog title="预约详情" v-model="detailDialogVisible" width="700px">
         <div v-loading="detailLoading">
-          <el-tabs v-if="!detailLoading" type="border-card">
-            <!-- 学生简历信息 -->
-            <el-tab-pane label="学生简历">
-              <div v-if="studentResume" class="resume-info">
-                <el-descriptions :column="2" border>
-                  <el-descriptions-item label="姓名">{{ studentResume.realName || '-' }}</el-descriptions-item>
-                  <el-descriptions-item label="性别">{{ studentResume.gender === 1 ? '男' : studentResume.gender === 0 ? '女' : '-' }}</el-descriptions-item>
-                  <el-descriptions-item label="手机号">{{ studentResume.phone || '-' }}</el-descriptions-item>
-                  <el-descriptions-item label="年龄">{{ studentResume.age || '-' }}</el-descriptions-item>
-                  <el-descriptions-item label="学校">{{ studentResume.school || '-' }}</el-descriptions-item>
-                  <el-descriptions-item label="专业">{{ studentResume.major || '-' }}</el-descriptions-item>
-                  <el-descriptions-item label="学历" :span="2">{{ studentResume.education || '-' }}</el-descriptions-item>
-                  <el-descriptions-item label="个人简介" :span="2">
-                    <div style="white-space: pre-wrap;">{{ studentResume.introduction || '暂无简介' }}</div>
-                  </el-descriptions-item>
-                  <el-descriptions-item label="工作经历" :span="2">
-                    <div style="white-space: pre-wrap;">{{ studentResume.experience || '暂无工作经历' }}</div>
-                  </el-descriptions-item>
-                  <el-descriptions-item label="技能特长" :span="2">
-                    <div style="white-space: pre-wrap;">{{ studentResume.skills || '暂无技能特长' }}</div>
-                  </el-descriptions-item>
-                </el-descriptions>
+          <div v-if="!detailLoading" class="job-detail-content">
+            <div class="detail-section">
+              <h4 class="section-title">学生简历</h4>
+              <div v-if="studentResume" class="detail-grid">
+                <div class="detail-item">
+                  <span class="label">姓名：</span>
+                  <span class="value">{{ studentResume.realName || '-' }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">性别：</span>
+                  <span class="value">{{ studentResume.gender === 1 ? '男' : studentResume.gender === 0 ? '女' : '-' }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">手机号：</span>
+                  <span class="value">{{ studentResume.phone || '-' }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">年龄：</span>
+                  <span class="value">{{ studentResume.age || '-' }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">学校：</span>
+                  <span class="value">{{ studentResume.school || '-' }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">专业：</span>
+                  <span class="value">{{ studentResume.major || '-' }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">学历：</span>
+                  <span class="value">{{ studentResume.education || '-' }}</span>
+                </div>
               </div>
-              <div v-else class="no-data">
-                <el-empty description="暂无简历信息"></el-empty>
+              <div v-if="studentResume" class="detail-text" style="margin-top: 16px;">
+                <p><strong>个人简介：</strong></p>
+                <div class="text-content">{{ studentResume.introduction || '暂无简介' }}</div>
+                <p><strong>工作经历：</strong></p>
+                <div class="text-content">{{ studentResume.experience || '暂无工作经历' }}</div>
+                <p><strong>技能特长：</strong></p>
+                <div class="text-content">{{ studentResume.skills || '暂无技能特长' }}</div>
               </div>
-            </el-tab-pane>
+              <div v-else class="empty-tip">暂无简历信息</div>
+            </div>
 
-            <!-- 兼职信息 -->
-            <el-tab-pane label="兼职详情">
-              <div v-if="jobDetail" class="job-info">
-                <el-descriptions :column="2" border>
-                  <el-descriptions-item label="兼职标题">{{ jobDetail.title || '-' }}</el-descriptions-item>
-                  <el-descriptions-item label="商家名称">{{ jobDetail.merchantName || '-' }}</el-descriptions-item>
-                  <el-descriptions-item label="薪资">{{ jobDetail.salary ? jobDetail.salary + '/小时' : '-' }}</el-descriptions-item>
-                  <el-descriptions-item label="工作地点">{{ jobDetail.location || '-' }}</el-descriptions-item>
-                  <el-descriptions-item label="兼职类型">{{ jobDetail.type || '-' }}</el-descriptions-item>
-                  <el-descriptions-item label="招聘人数">{{ jobDetail.recruitCount || '-' }}</el-descriptions-item>
-                  <el-descriptions-item label="开始日期">{{ jobDetail.startDate || '-' }}</el-descriptions-item>
-                  <el-descriptions-item label="结束日期">{{ jobDetail.endDate || '-' }}</el-descriptions-item>
-                  <el-descriptions-item label="工作描述" :span="2">
-                    <div style="white-space: pre-wrap;">{{ jobDetail.description || '-' }}</div>
-                  </el-descriptions-item>
-                  <el-descriptions-item label="职位要求" :span="2">
-                    <div style="white-space: pre-wrap;">{{ jobDetail.requirements || '-' }}</div>
-                  </el-descriptions-item>
-                </el-descriptions>
+            <div class="detail-section">
+              <h4 class="section-title">兼职详情</h4>
+              <div v-if="jobDetail" class="detail-grid">
+                <div class="detail-item">
+                  <span class="label">兼职标题：</span>
+                  <span class="value">{{ jobDetail.title || '-' }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">商家名称：</span>
+                  <span class="value">{{ jobDetail.merchantName || '-' }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">薪资：</span>
+                  <span class="value salary">{{ jobDetail.salary ? jobDetail.salary + '/小时' : '-' }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">工作地点：</span>
+                  <span class="value">{{ jobDetail.location || '-' }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">兼职类型：</span>
+                  <span class="value">{{ jobDetail.type || '-' }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">招聘人数：</span>
+                  <span class="value">{{ jobDetail.recruitCount || '-' }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">开始日期：</span>
+                  <span class="value">{{ jobDetail.startDate || '-' }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">结束日期：</span>
+                  <span class="value">{{ jobDetail.endDate || '-' }}</span>
+                </div>
               </div>
-              <div v-else class="no-data">
-                <el-empty description="暂无兼职信息"></el-empty>
+              <div v-if="jobDetail" class="detail-text" style="margin-top: 16px;">
+                <p><strong>工作描述：</strong></p>
+                <div class="text-content">{{ jobDetail.description || '-' }}</div>
+                <p><strong>职位要求：</strong></p>
+                <div class="text-content">{{ jobDetail.requirements || '-' }}</div>
               </div>
-            </el-tab-pane>
-          </el-tabs>
+              <div v-else class="empty-tip">暂无兼职信息</div>
+            </div>
+          </div>
+          <div v-else class="empty-tip">加载中...</div>
         </div>
-        <div slot="footer" class="dialog-footer">
+        <template #footer><div class="dialog-footer">
           <el-button @click="detailDialogVisible = false">关闭</el-button>
-        </div>
+        </div></template>
       </el-dialog>
     </div>
   </div>
@@ -553,7 +590,7 @@ export default {
 }
 
 /* ========== 霓虹风格 Element UI 覆盖 ========== */
-.admin-booking-management ::v-deep .el-button--primary {
+.admin-booking-management :deep(.el-button--primary) {
   background: linear-gradient(135deg, #ff006e, #8338ec) !important;
   border: none !important;
   border-radius: 8px !important;
@@ -562,11 +599,11 @@ export default {
   box-shadow: 0 0 20px rgba(255, 0, 110, 0.2) !important;
   transition: all 0.3s !important;
 }
-.admin-booking-management ::v-deep .el-button--primary:hover {
+.admin-booking-management :deep(.el-button--primary:hover) {
   box-shadow: 0 0 35px rgba(255, 0, 110, 0.4) !important;
   transform: translateY(-2px);
 }
-.admin-booking-management ::v-deep .el-button--danger {
+.admin-booking-management :deep(.el-button--danger) {
   background: linear-gradient(135deg, #ff006e, #dc2626) !important;
   border: none !important;
   border-radius: 8px !important;
@@ -574,27 +611,27 @@ export default {
   font-weight: 600 !important;
   box-shadow: 0 0 20px rgba(255, 0, 110, 0.2) !important;
 }
-.admin-booking-management ::v-deep .el-button--danger:hover {
+.admin-booking-management :deep(.el-button--danger:hover) {
   box-shadow: 0 0 35px rgba(255, 0, 110, 0.4) !important;
 }
-.admin-booking-management ::v-deep .el-button--default {
+.admin-booking-management :deep(.el-button--default) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 8px !important;
   color: rgba(255, 255, 255, 0.6) !important;
   transition: all 0.3s !important;
 }
-.admin-booking-management ::v-deep .el-button--default:hover {
+.admin-booking-management :deep(.el-button--default:hover) {
   border-color: rgba(255, 0, 110, 0.4) !important;
   color: #fff !important;
 }
-.admin-booking-management ::v-deep .el-table {
+.admin-booking-management :deep(.el-table) {
   background: transparent !important;
   color: #c4b8dc !important;
   border-radius: 12px;
   overflow: visible;
 }
-.admin-booking-management ::v-deep .el-table th.el-table__cell {
+.admin-booking-management :deep(.el-table th.el-table__cell) {
   background: rgba(42, 38, 62, 0.7) !important;
   color: #d0c4e8 !important;
   font-weight: 600 !important;
@@ -606,10 +643,10 @@ export default {
   backdrop-filter: blur(4px);
   transition: background 0.25s ease;
 }
-.admin-booking-management ::v-deep .el-table thead {
+.admin-booking-management :deep(.el-table thead) {
   position: relative;
 }
-.admin-booking-management ::v-deep .el-table thead::after {
+.admin-booking-management :deep(.el-table thead::after) {
   content: '';
   position: absolute;
   left: 0;
@@ -620,7 +657,7 @@ export default {
   pointer-events: none;
   z-index: 2;
 }
-.admin-booking-management ::v-deep .el-table td.el-table__cell {
+.admin-booking-management :deep(.el-table td.el-table__cell) {
   background: transparent !important;
   color: #b8acd0 !important;
   border-bottom: none !important;
@@ -628,162 +665,174 @@ export default {
   padding: 16px 16px !important;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.admin-booking-management ::v-deep .el-table td.el-table__cell:first-child {
+.admin-booking-management :deep(.el-table td.el-table__cell:first-child) {
   padding-left: 20px !important;
 }
-.admin-booking-management ::v-deep .el-table .el-table__body {
+.admin-booking-management :deep(.el-table .el-table__body) {
   border-collapse: separate;
   border-spacing: 0 8px;
 }
-.admin-booking-management ::v-deep .el-table .el-table__body tr.el-table__row {
+.admin-booking-management :deep(.el-table .el-table__body tr.el-table__row) {
   background: transparent;
   border-radius: 10px;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02);
 }
-.admin-booking-management ::v-deep .el-table .el-table__body tr.el-table__row td.el-table__cell {
+.admin-booking-management :deep(.el-table .el-table__body tr.el-table__row td.el-table__cell) {
   background: transparent !important;
 }
-.admin-booking-management ::v-deep .el-table .el-table__body tr.el-table__row:hover {
+.admin-booking-management :deep(.el-table .el-table__body tr.el-table__row:hover) {
   transform: translateY(-2px);
   box-shadow:
     0 4px 20px rgba(131, 56, 236, 0.10),
     0 0 40px rgba(131, 56, 236, 0.04),
     0 0 0 1px rgba(131, 56, 236, 0.08);
 }
-.admin-booking-management ::v-deep .el-table .el-table__body tr.el-table__row:hover td.el-table__cell {
+.admin-booking-management :deep(.el-table .el-table__body tr.el-table__row:hover td.el-table__cell) {
   background: rgba(131, 56, 236, 0.03) !important;
   cursor: pointer;
 }
-.admin-booking-management ::v-deep .el-table .el-table__body tr.el-table__row td.el-table__cell:first-child {
+.admin-booking-management :deep(.el-table .el-table__body tr.el-table__row td.el-table__cell:first-child) {
   border-radius: 10px 0 0 10px;
 }
-.admin-booking-management ::v-deep .el-table .el-table__body tr.el-table__row td.el-table__cell:last-child {
+.admin-booking-management :deep(.el-table .el-table__body tr.el-table__row td.el-table__cell:last-child) {
   border-radius: 0 10px 10px 0;
 }
-.admin-booking-management ::v-deep .el-table .el-table__body tr.el-table__row--striped td {
+.admin-booking-management :deep(.el-table .el-table__body tr.el-table__row--striped td) {
   background: transparent !important;
 }
-.admin-booking-management ::v-deep .el-table::before {
+.admin-booking-management :deep(.el-table::before) {
   background: transparent !important;
 }
-.admin-booking-management ::v-deep .el-table__empty-text {
+.admin-booking-management :deep(.el-table__empty-text) {
   color: #5c4f7a !important;
 }
-.admin-booking-management ::v-deep .el-table__body-wrapper {
+.admin-booking-management :deep(.el-table__body-wrapper) {
   scrollbar-width: thin;
   scrollbar-color: rgba(131, 56, 236, 0.15) transparent;
   margin-top: 0;
 }
-.admin-booking-management ::v-deep .el-table__body-wrapper::-webkit-scrollbar {
+.admin-booking-management :deep(.el-table__body-wrapper::-webkit-scrollbar) {
   width: 4px;
   height: 4px;
 }
-.admin-booking-management ::v-deep .el-table__body-wrapper::-webkit-scrollbar-track {
+.admin-booking-management :deep(.el-table__body-wrapper::-webkit-scrollbar-track) {
   background: transparent;
 }
-.admin-booking-management ::v-deep .el-table__body-wrapper::-webkit-scrollbar-thumb {
+.admin-booking-management :deep(.el-table__body-wrapper::-webkit-scrollbar-thumb) {
   background: rgba(131, 56, 236, 0.2);
   border-radius: 4px;
 }
-.admin-booking-management ::v-deep .el-tag {
+.admin-booking-management :deep(.el-tag) {
   border-radius: 8px !important;
   font-weight: 500 !important;
 }
-.admin-booking-management ::v-deep .el-tag--warning {
+.admin-booking-management :deep(.el-tag--warning) {
   background: rgba(255, 190, 11, 0.08) !important;
   color: #ffbe0b !important;
   border: 1px solid rgba(255, 190, 11, 0.2) !important;
   box-shadow: 0 0 12px rgba(255, 190, 11, 0.08);
 }
-.admin-booking-management ::v-deep .el-tag--success {
+.admin-booking-management :deep(.el-tag--success) {
   background: rgba(0, 245, 212, 0.08) !important;
   color: #00f5d4 !important;
   border: 1px solid rgba(0, 245, 212, 0.2) !important;
   box-shadow: 0 0 12px rgba(0, 245, 212, 0.08);
 }
-.admin-booking-management ::v-deep .el-tag--info {
+.admin-booking-management :deep(.el-tag--info) {
   background: rgba(255, 255, 255, 0.04) !important;
   color: rgba(255, 255, 255, 0.5) !important;
   border: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
-.admin-booking-management ::v-deep .el-tag--danger {
+.admin-booking-management :deep(.el-tag--danger) {
   background: rgba(255, 140, 66, 0.08) !important;
   color: #ff8c42 !important;
   border: 1px solid rgba(255, 140, 66, 0.2) !important;
   box-shadow: 0 0 12px rgba(255, 140, 66, 0.08);
 }
-.admin-booking-management ::v-deep .el-input__inner {
+.admin-booking-management :deep(.el-input__wrapper) {
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.admin-booking-management :deep(.el-input__inner) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 8px !important;
   color: #fff !important;
 }
-.admin-booking-management ::v-deep .el-input__inner:focus {
+.admin-booking-management :deep(.el-input__inner:focus) {
   border-color: rgba(255, 0, 110, 0.4) !important;
   box-shadow: 0 0 15px rgba(255, 0, 110, 0.08) !important;
 }
-.admin-booking-management ::v-deep .el-input__inner::placeholder {
+.admin-booking-management :deep(.el-input__inner::placeholder) {
   color: rgba(255, 255, 255, 0.2) !important;
 }
-.admin-booking-management ::v-deep .el-select .el-input__inner {
+.admin-booking-management :deep(.el-select .el-input__wrapper) {
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.admin-booking-management :deep(.el-select .el-input__inner) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
-.admin-booking-management ::v-deep .el-date-editor .el-input__inner {
+.admin-booking-management :deep(.el-date-editor .el-input__wrapper) {
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.admin-booking-management :deep(.el-date-editor .el-input__inner) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 8px !important;
   color: #fff !important;
 }
-.admin-booking-management ::v-deep .el-date-editor .el-input__inner:focus {
+.admin-booking-management :deep(.el-date-editor .el-input__inner:focus) {
   border-color: rgba(255, 0, 110, 0.4) !important;
   box-shadow: 0 0 15px rgba(255, 0, 110, 0.08) !important;
 }
-.admin-booking-management ::v-deep .el-date-editor--daterange {
+.admin-booking-management :deep(.el-date-editor--daterange) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 8px !important;
 }
-.admin-booking-management ::v-deep .el-date-editor--daterange .el-range-input {
+.admin-booking-management :deep(.el-date-editor--daterange .el-range-input) {
   background: transparent !important;
   color: #fff !important;
   font-size: 13px !important;
 }
-.admin-booking-management ::v-deep .el-date-editor--daterange .el-range-input::placeholder {
+.admin-booking-management :deep(.el-date-editor--daterange .el-range-input::placeholder) {
   color: rgba(255, 255, 255, 0.2) !important;
 }
-.admin-booking-management ::v-deep .el-date-editor--daterange .el-range-separator {
+.admin-booking-management :deep(.el-date-editor--daterange .el-range-separator) {
   color: rgba(255, 255, 255, 0.2) !important;
   line-height: 28px !important;
 }
-.admin-booking-management ::v-deep .el-date-editor--daterange .el-range__icon {
+.admin-booking-management :deep(.el-date-editor--daterange .el-range__icon) {
   color: rgba(255, 255, 255, 0.2) !important;
 }
-.admin-booking-management ::v-deep .el-date-editor .el-input__prefix,
-.admin-booking-management ::v-deep .el-date-editor .el-input__suffix {
+.admin-booking-management :deep(.el-date-editor .el-input__prefix),
+.admin-booking-management :deep(.el-date-editor .el-input__suffix) {
   color: #5c4f7a !important;
 }
-.admin-booking-management ::v-deep .el-dialog {
+.admin-booking-management :deep(.el-dialog) {
   background: rgba(15, 15, 25, 0.95) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   border-radius: 16px !important;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5) !important;
 }
-.admin-booking-management ::v-deep .el-dialog__title {
+.admin-booking-management :deep(.el-dialog__title) {
   color: #fff !important;
 }
-.admin-booking-management ::v-deep .el-dialog__header {
+.admin-booking-management :deep(.el-dialog__header) {
   border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
-.admin-booking-management ::v-deep .el-dialog__body {
+.admin-booking-management :deep(.el-dialog__body) {
   color: rgba(255, 255, 255, 0.85) !important;
 }
-.admin-booking-management ::v-deep .el-dialog__footer {
+.admin-booking-management :deep(.el-dialog__footer) {
   border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
-.admin-booking-management ::v-deep .el-pagination {
+.admin-booking-management :deep(.el-pagination) {
   font-weight: 400 !important;
   background: rgba(5, 3, 12, 0.5) !important;
   backdrop-filter: blur(8px) !important;
@@ -794,8 +843,8 @@ export default {
   align-items: center !important;
   box-shadow: 0 0 15px rgba(255, 0, 110, 0.03) !important;
 }
-.admin-booking-management ::v-deep .el-pagination button,
-.admin-booking-management ::v-deep .el-pager li {
+.admin-booking-management :deep(.el-pagination button,
+.admin-booking-management :deep(.el-pager li)) {
   background: transparent !important;
   color: rgba(255, 255, 255, 0.35) !important;
   border: none !important;
@@ -806,54 +855,54 @@ export default {
   border-radius: 6px !important;
   transition: all 0.3s ease !important;
 }
-.admin-booking-management ::v-deep .el-pager li:hover {
+.admin-booking-management :deep(.el-pager li:hover) {
   color: rgba(255, 255, 255, 0.7) !important;
   background: rgba(30, 20, 50, 0.4) !important;
 }
-.admin-booking-management ::v-deep .el-pager li.active {
+.admin-booking-management :deep(.el-pager li.active) {
   color: #00f5d4 !important;
   font-weight: 600 !important;
   background: rgba(0, 245, 212, 0.04) !important;
   box-shadow: 0 0 14px rgba(0, 245, 212, 0.12), 0 0 30px rgba(0, 245, 212, 0.04) !important;
   text-shadow: 0 0 10px rgba(0, 245, 212, 0.3) !important;
 }
-.admin-booking-management ::v-deep .el-pagination .el-input__inner {
+.admin-booking-management :deep(.el-pagination .el-input__inner) {
   background: rgba(5, 3, 12, 0.5) !important;
   border: 1px solid rgba(40, 25, 65, 0.3) !important;
   color: rgba(255, 255, 255, 0.6) !important;
   height: 26px !important;
   border-radius: 6px !important;
 }
-.admin-booking-management ::v-deep .el-pagination .el-input__inner:focus {
+.admin-booking-management :deep(.el-pagination .el-input__inner:focus) {
   border-color: rgba(0, 245, 212, 0.3) !important;
   box-shadow: 0 0 12px rgba(0, 245, 212, 0.06) !important;
 }
-.admin-booking-management ::v-deep .el-tabs__header {
+.admin-booking-management :deep(.el-tabs__header) {
   border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
-.admin-booking-management ::v-deep .el-tabs__item {
+.admin-booking-management :deep(.el-tabs__item) {
   color: rgba(255, 255, 255, 0.4) !important;
 }
-.admin-booking-management ::v-deep .el-tabs__item.is-active {
+.admin-booking-management :deep(.el-tabs__item.is-active) {
   color: #fff !important;
 }
-.admin-booking-management ::v-deep .el-tabs__active-bar {
+.admin-booking-management :deep(.el-tabs__active-bar) {
   background: linear-gradient(90deg, #ff006e, #8338ec) !important;
 }
-.admin-booking-management ::v-deep .el-descriptions__title {
+.admin-booking-management :deep(.el-descriptions__title) {
   color: #fff !important;
 }
-.admin-booking-management ::v-deep .el-descriptions__label {
+.admin-booking-management :deep(.el-descriptions__label) {
   background: rgba(255, 255, 255, 0.03) !important;
   color: rgba(255, 255, 255, 0.5) !important;
   border: 1px solid rgba(255, 255, 255, 0.04) !important;
 }
-.admin-booking-management ::v-deep .el-descriptions__content {
+.admin-booking-management :deep(.el-descriptions__content) {
   background: transparent !important;
   color: rgba(255, 255, 255, 0.7) !important;
   border: 1px solid rgba(255, 255, 255, 0.04) !important;
 }
-.admin-booking-management ::v-deep .el-tabs--border-card {
+.admin-booking-management :deep(.el-tabs--border-card) {
   background: transparent !important;
   border: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
@@ -912,22 +961,22 @@ export default {
     flex-direction: column;
     gap: 6px;
   }
-  .admin-booking-management ::v-deep .el-table {
+  .admin-booking-management :deep(.el-table) {
     overflow-x: auto !important;
   }
 }
 @media (max-width: 480px) {
-  .admin-booking-management ::v-deep .el-dialog {
+  .admin-booking-management :deep(.el-dialog) {
     width: 95% !important;
     border-radius: 16px !important;
   }
-  .admin-booking-management ::v-deep .el-dialog__body {
+  .admin-booking-management :deep(.el-dialog__body) {
     padding: 16px 20px !important;
   }
-  .admin-booking-management ::v-deep .el-dialog__header {
+  .admin-booking-management :deep(.el-dialog__header) {
     padding: 16px 20px 12px !important;
   }
-  .admin-booking-management ::v-deep .el-dialog__footer {
+  .admin-booking-management :deep(.el-dialog__footer) {
     padding: 12px 20px !important;
   }
 }

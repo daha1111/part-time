@@ -26,7 +26,7 @@
           <el-input
             v-model="searchKeyword"
             placeholder="搜索兼职名称或申请人"
-            prefix-icon="el-icon-search"
+            :prefix-icon="Search"
             size="large"
             style="width: 300px; margin-left: 10px;"
           />
@@ -38,7 +38,7 @@
         <el-table :data="applicationList" style="width: 100%" v-loading="loading">
           <el-table-column prop="id" label="申请ID" width="80" />
           <el-table-column label="兼职名称" min-width="200">
-            <template slot-scope="scope">
+            <template v-slot="scope">
               {{ scope.row.jobTitle }}
               <span v-if="scope.row.jobStatus === 3" class="inline-tag tag-offline">已下架</span>
             </template>
@@ -47,12 +47,12 @@
           <el-table-column prop="applicantPhone" label="联系方式" width="120" />
           <el-table-column prop="message" label="备注" min-width="150" />
           <el-table-column prop="createTime" label="申请时间" width="180">
-            <template slot-scope="scope">
+            <template v-slot="scope">
               {{ formatTime(scope.row.createTime) }}
             </template>
           </el-table-column>
           <el-table-column prop="status" label="状态" width="100">
-            <template slot-scope="scope">
+            <template v-slot="scope">
               <span v-if="scope.row.status === 1" class="tag tag-pending">待处理</span>
               <span v-else-if="scope.row.status === 2" class="tag tag-approved">已录用</span>
               <span v-else-if="scope.row.status === 3" class="tag tag-rejected">已拒绝</span>
@@ -60,7 +60,7 @@
             </template>
           </el-table-column>
           <el-table-column label="操作" width="320">
-            <template slot-scope="scope">
+            <template v-slot="scope">
               <template v-if="scope.row.jobStatus === 3">
                 <span class="text-danger">兼职已下架</span>
               </template>
@@ -86,7 +86,7 @@
     </div>
 
     <!-- 申请详情弹窗 -->
-    <el-dialog title="申请详情" :visible.sync="detailVisible" width="560px" :close-on-click-modal="false">
+    <el-dialog title="申请详情" v-model="detailVisible" width="560px" :close-on-click-modal="false">
       <div v-if="currentApplication" class="detail-panel">
         <div class="detail-row">
           <span class="label">兼职名称：</span>
@@ -114,7 +114,7 @@
         </div>
       </div>
 
-      <span slot="footer" class="dialog-footer">
+      <template #footer><span class="dialog-footer">
         <el-button class="btn-cancel" @click="detailVisible = false">关闭</el-button>
         <template v-if="currentApplication && currentApplication.jobStatus === 3">
           <span class="text-danger">兼职已下架，无法操作</span>
@@ -129,11 +129,11 @@
         <template v-else-if="currentApplication && currentApplication.status === 3">
           <el-button class="btn-approve" @click="approveApplication(currentApplication.id)">重新录用</el-button>
         </template>
-      </span>
+      </span></template>
     </el-dialog>
 
     <!-- 学生简历弹窗 -->
-    <el-dialog title="学生简历" :visible.sync="resumeVisible" width="620px" :close-on-click-modal="false">
+    <el-dialog title="学生简历" v-model="resumeVisible" width="620px" :close-on-click-modal="false">
       <div v-loading="resumeLoading">
         <div v-if="currentResume" class="resume-panel">
           <div class="resume-title">
@@ -166,7 +166,7 @@
     </el-dialog>
 
     <!-- 举报弹窗 -->
-    <el-dialog title="举报学生" :visible.sync="reportDialogVisible" width="500px" :close-on-click-modal="false">
+    <el-dialog title="举报学生" v-model="reportDialogVisible" width="500px" :close-on-click-modal="false">
       <el-form :model="reportForm" :rules="reportRules" ref="reportForm" label-width="100px">
         <el-form-item label="学生姓名">
           <div class="form-readonly">{{ currentReportStudent?.applicantName || '-' }}</div>
@@ -200,22 +200,26 @@
           />
         </el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <template #footer><div class="dialog-footer">
         <el-button class="btn-cancel" @click="reportDialogVisible = false">取消</el-button>
         <el-button class="btn-approve" @click="submitReport" :loading="reportLoading">提交举报</el-button>
-      </div>
+      </div></template>
     </el-dialog>
   </div>
 </template>
 
 <script>
 import MerchantNavbar from '@/components/MerchantNavbar.vue'
+import { Search } from '@element-plus/icons-vue'
 import { bookingApi, resumeApi, reportApi } from '@/api'
 
 export default {
   name: 'MerchantApplications',
   components: {
     MerchantNavbar
+  },
+  setup() {
+    return { Search }
   },
   data() {
     return {
@@ -495,22 +499,22 @@ export default {
   gap: 10px;
 }
 
-.application-filter ::v-deep .el-input__inner {
+.application-filter :deep(.el-input__inner) {
   border-color: #D0D5DD;
   border-radius: 6px;
   font-size: 13px;
 }
 
-.application-filter ::v-deep .el-input__inner:hover {
+.application-filter :deep(.el-input__inner:hover) {
   border-color: #8C9BA8;
 }
 
-.application-filter ::v-deep .el-input__inner:focus,
-.application-filter ::v-deep .el-input.is-focus .el-input__inner {
+.application-filter :deep(.el-input__inner:focus),
+.application-filter :deep(.el-input.is-focus .el-input__inner) {
   border-color: #6B95A8;
 }
 
-.application-filter ::v-deep .el-select .el-input__inner {
+.application-filter :deep(.el-select .el-input__inner) {
   border-color: #D0D5DD;
 }
 
@@ -644,7 +648,7 @@ export default {
 }
 
 /* ========== 表格覆盖 ========== */
-.applications-content ::v-deep .el-table th.el-table__cell {
+.applications-content :deep(.el-table th.el-table__cell) {
   background: #F8F9FB;
   color: #475569;
   font-weight: 500;
@@ -652,17 +656,17 @@ export default {
   border-bottom: 1px solid #e2e8f0;
 }
 
-.applications-content ::v-deep .el-table td.el-table__cell {
+.applications-content :deep(.el-table td.el-table__cell) {
   color: #1e3a5f;
   font-size: 13px;
   border-bottom: 1px solid #e2e8f0;
 }
 
-.applications-content ::v-deep .el-table__body tr:hover > td {
+.applications-content :deep(.el-table__body tr:hover > td) {
   background: #F8F9FB;
 }
 
-.applications-content ::v-deep .el-table::before {
+.applications-content :deep(.el-table::before) {
   background-color: transparent;
 }
 
@@ -674,27 +678,27 @@ export default {
 }
 
 /* ========== 对话框覆盖 ========== */
-.merchant-applications ::v-deep .el-dialog {
+.merchant-applications :deep(.el-dialog) {
   border-radius: 10px;
   overflow: hidden;
 }
 
-.merchant-applications ::v-deep .el-dialog__header {
+.merchant-applications :deep(.el-dialog__header) {
   padding: 20px 24px 16px;
   border-bottom: 1px solid #EAECF0;
 }
 
-.merchant-applications ::v-deep .el-dialog__title {
+.merchant-applications :deep(.el-dialog__title) {
   font-size: 16px;
   font-weight: 600;
   color: #1e3a5f;
 }
 
-.merchant-applications ::v-deep .el-dialog__body {
+.merchant-applications :deep(.el-dialog__body) {
   padding: 24px;
 }
 
-.merchant-applications ::v-deep .el-dialog__footer {
+.merchant-applications :deep(.el-dialog__footer) {
   padding: 16px 24px;
   border-top: 1px solid #EAECF0;
 }
@@ -760,14 +764,14 @@ export default {
 }
 
 /* 弹窗内表单 */
-.merchant-applications ::v-deep .el-dialog .el-input__inner,
-.merchant-applications ::v-deep .el-dialog .el-textarea__inner {
+.merchant-applications :deep(.el-dialog .el-input__inner),
+.merchant-applications :deep(.el-dialog .el-textarea__inner) {
   border-color: #D0D5DD;
   border-radius: 6px;
   font-size: 13px;
 }
 
-.merchant-applications ::v-deep .el-dialog .el-form-item__label {
+.merchant-applications :deep(.el-dialog .el-form-item__label) {
   color: #5A6B7D;
   font-weight: 500;
 }

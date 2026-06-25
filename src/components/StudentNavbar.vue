@@ -11,18 +11,18 @@
         <el-input
           v-model="searchKeyword"
           placeholder="搜索兼职..."
-          prefix-icon="el-icon-search"
+          :prefix-icon="Search"
           class="search-input"
           @keyup.enter.native="handleSearch"
           @focus="showSuggestions = true"
           @blur="handleBlur"
         >
-          <el-button slot="append" icon="el-icon-search" @click="handleSearch">搜索</el-button>
+          <template #append><el-button :icon="Search" @click="handleSearch">搜索</el-button></template>
         </el-input>
         
         <div v-if="showSuggestions && searchKeyword.trim()" class="search-suggestions">
           <div class="suggestion-item keyword" @click="handleSearch">
-            <i class="el-icon-search"></i>
+            <el-icon><Search /></el-icon>
             <span class="suggestion-text">搜索 "{{ searchKeyword }}"</span>
           </div>
           <div
@@ -31,7 +31,7 @@
             class="suggestion-item job"
             @click="goToJobDetail(job.id)"
           >
-            <i class="el-icon-briefcase"></i>
+            <el-icon><Briefcase /></el-icon>
             <span class="suggestion-text">{{ job.title }}</span>
             <span class="suggestion-salary">{{ job.salary }}</span>
           </div>
@@ -53,14 +53,14 @@
           </el-button>
           <el-dropdown @command="handleCommand">
             <span class="user-info">
-              <i class="el-icon-user"></i>
+              <el-icon><User /></el-icon>
               {{ userInfo.name || userInfo.realName }}
-              <i class="el-icon-arrow-down el-icon--right"></i>
+              <el-icon><ArrowDown /></el-icon>
             </span>
-            <el-dropdown-menu slot="dropdown">
+            <template #dropdown><el-dropdown-menu>
               <el-dropdown-item command="personal">个人中心</el-dropdown-item>
               <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
-            </el-dropdown-menu>
+            </el-dropdown-menu></template>
           </el-dropdown>
         </template>
         <template v-else>
@@ -75,9 +75,16 @@
 /* eslint-disable vue/multi-word-component-names */
 import { mapGetters } from 'vuex'
 import { jobApi } from '@/api'
+import { Search, Briefcase, User, ArrowDown } from '@element-plus/icons-vue'
 
 export default {
   name: 'StudentNavbar',
+  components: {
+    Search,
+    Briefcase,
+    User,
+    ArrowDown
+  },
   data() {
     return {
       searchKeyword: '',
@@ -258,12 +265,12 @@ export default {
   color: #0f766e;
 }
 
-.suggestion-item i {
+.suggestion-item .el-icon {
   font-size: 15px;
   color: #94a3b8;
 }
 
-.suggestion-item.keyword i {
+.suggestion-item.keyword .el-icon {
   color: #0f766e;
 }
 

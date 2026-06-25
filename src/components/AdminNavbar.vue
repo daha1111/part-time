@@ -15,32 +15,32 @@
 
       <div class="admin-nav-menu">
         <router-link to="/admin/dashboard" class="nav-item" :class="{ active: $route.path === '/admin/dashboard' }">
-          <i class="el-icon-s-home"></i>
+          <el-icon><HomeFilled /></el-icon>
           <span>控制台</span>
           <span v-if="$route.path === '/admin/dashboard'" class="nav-active-indicator"></span>
         </router-link>
         <router-link to="/admin/user-management" class="nav-item" :class="{ active: $route.path === '/admin/user-management' }">
-          <i class="el-icon-user"></i>
+          <el-icon><User /></el-icon>
           <span>用户管理</span>
           <span v-if="$route.path === '/admin/user-management'" class="nav-active-indicator"></span>
         </router-link>
         <router-link to="/admin/job-management" class="nav-item" :class="{ active: $route.path === '/admin/job-management' }">
-          <i class="el-icon-document"></i>
+          <el-icon><Document /></el-icon>
           <span>兼职管理</span>
           <span v-if="$route.path === '/admin/job-management'" class="nav-active-indicator"></span>
         </router-link>
         <router-link to="/admin/booking-management" class="nav-item" :class="{ active: $route.path === '/admin/booking-management' }">
-          <i class="el-icon-time"></i>
+          <el-icon><Clock /></el-icon>
           <span>预约管理</span>
           <span v-if="$route.path === '/admin/booking-management'" class="nav-active-indicator"></span>
         </router-link>
         <router-link to="/admin/report-management" class="nav-item" :class="{ active: $route.path === '/admin/report-management' }">
-          <i class="el-icon-warning-outline"></i>
+          <el-icon><Warning /></el-icon>
           <span>举报管理</span>
           <span v-if="$route.path === '/admin/report-management'" class="nav-active-indicator"></span>
         </router-link>
         <router-link to="/admin/system-settings" class="nav-item" :class="{ active: $route.path === '/admin/system-settings' }">
-          <i class="el-icon-setting"></i>
+          <el-icon><Setting /></el-icon>
           <span>系统设置</span>
           <span v-if="$route.path === '/admin/system-settings'" class="nav-active-indicator"></span>
         </router-link>
@@ -51,12 +51,12 @@
           <span class="user-dropdown">
             <span class="user-avatar">{{ ($store.getters['user/userInfo']?.name || '管')[0] }}</span>
             <span class="user-name">{{ $store.getters['user/userInfo']?.name || '管理员' }}</span>
-            <i class="el-icon-arrow-down"></i>
+            <el-icon><ArrowDown /></el-icon>
           </span>
-          <el-dropdown-menu slot="dropdown" class="neon-dropdown">
-            <el-dropdown-item command="personal"><i class="el-icon-user"></i> 个人中心</el-dropdown-item>
-            <el-dropdown-item command="logout" divided><i class="el-icon-switch-button"></i> 退出登录</el-dropdown-item>
-          </el-dropdown-menu>
+          <template #dropdown><el-dropdown-menu class="neon-dropdown">
+            <el-dropdown-item command="personal"><el-icon><User /></el-icon> 个人中心</el-dropdown-item>
+            <el-dropdown-item command="logout" divided><el-icon><Switch /></el-icon> 退出登录</el-dropdown-item>
+          </el-dropdown-menu></template>
         </el-dropdown>
       </div>
     </div>
@@ -161,7 +161,7 @@ export default {
   transition: all 0.3s;
   text-decoration: none;
 }
-.nav-item i { font-size: 15px; }
+.nav-item .el-icon { font-size: 15px; }
 .nav-item:hover {
   color: rgba(255, 255, 255, 0.8);
   background: rgba(255, 255, 255, 0.04);

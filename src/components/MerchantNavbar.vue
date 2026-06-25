@@ -11,30 +11,30 @@
         </div>
         <h1>商家中心</h1>
         <span class="certified-badge">
-          <i class="el-icon-circle-check"></i>
+          <el-icon><CircleCheckFilled /></el-icon>
           已认证
         </span>
       </div>
       
       <div class="merchant-nav-menu">
         <router-link to="/merchant/dashboard" class="nav-item" :class="{ active: $route.path === '/merchant/dashboard' }">
-          <i class="el-icon-s-data"></i>
+          <el-icon><TrendCharts /></el-icon>
           <span>仪表盘</span>
         </router-link>
         <router-link to="/merchant/publish-job" class="nav-item" :class="{ active: $route.path === '/merchant/publish-job' }">
-          <i class="el-icon-plus"></i>
+          <el-icon><Plus /></el-icon>
           <span>发布兼职</span>
         </router-link>
         <router-link to="/merchant/manage-jobs" class="nav-item" :class="{ active: $route.path === '/merchant/manage-jobs' }">
-          <i class="el-icon-s-grid"></i>
+          <el-icon><Grid /></el-icon>
           <span>管理兼职</span>
         </router-link>
         <router-link to="/merchant/applications" class="nav-item" :class="{ active: $route.path === '/merchant/applications' }">
-          <i class="el-icon-document-copy"></i>
+          <el-icon><DocumentCopy /></el-icon>
           <span>查看申请</span>
         </router-link>
         <router-link to="/merchant/settings" class="nav-item" :class="{ active: $route.path === '/merchant/settings' }">
-          <i class="el-icon-setting"></i>
+          <el-icon><Setting /></el-icon>
           <span>设置</span>
         </router-link>
       </div>
@@ -46,16 +46,16 @@
               {{ ($store.getters['user/userInfo']?.name || '商')[0] }}
             </div>
             <span class="user-name">{{ $store.getters['user/userInfo']?.name }}</span>
-            <i class="el-icon-arrow-down"></i>
+            <el-icon class="arrow-icon"><ArrowDown /></el-icon>
           </span>
-          <el-dropdown-menu slot="dropdown">
+          <template #dropdown><el-dropdown-menu>
             <el-dropdown-item command="personal">
-              <i class="el-icon-user"></i> 个人中心
+              <el-icon><User /></el-icon> 个人中心
             </el-dropdown-item>
             <el-dropdown-item command="logout" divided>
-              <i class="el-icon-switch-button"></i> 退出登录
+              <el-icon><Switch /></el-icon> 退出登录
             </el-dropdown-item>
-          </el-dropdown-menu>
+          </el-dropdown-menu></template>
         </el-dropdown>
       </div>
     </div>
@@ -138,7 +138,7 @@ export default {
   letter-spacing: 0.3px;
 }
 
-.certified-badge i {
+.certified-badge .el-icon {
   font-size: 12px;
   color: #6B95A8;
 }
@@ -162,7 +162,7 @@ export default {
   font-weight: 400;
 }
 
-.nav-item i {
+.nav-item .el-icon {
   font-size: 15px;
 }
 
@@ -216,7 +216,7 @@ export default {
   font-size: 13px;
 }
 
-.user-dropdown .el-icon-arrow-down {
+.user-dropdown .arrow-icon {
   color: rgba(255, 255, 255, 0.45);
   font-size: 12px;
 }

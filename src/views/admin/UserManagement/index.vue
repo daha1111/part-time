@@ -69,21 +69,21 @@
             </div>
 
             <!-- 学生列表 -->
-            <el-table :data="students" class="neon-table" style="width: 100%;" v-loading="studentLoading">
-              <el-table-column prop="studentId" label="学号" min-width="120" />
-              <el-table-column prop="name" label="姓名" min-width="100" />
-              <el-table-column prop="phone" label="手机号" min-width="150" />
-              <el-table-column prop="registerTime" label="注册时间" min-width="160" />
-              <el-table-column prop="status" label="状态" width="100" fixed="right">
-                <template slot-scope="scope">
+            <el-table :data="students" class="neon-table" style="width: 100%; margin-top: 0;" v-loading="studentLoading">
+              <el-table-column prop="studentId" label="学号" />
+              <el-table-column prop="name" label="姓名" />
+              <el-table-column prop="phone" label="手机号" />
+              <el-table-column prop="registerTime" label="注册时间" />
+              <el-table-column prop="status" label="状态">
+                <template v-slot="scope">
                   <span :class="['status-tag', scope.row.status === 'active' ? 'status-active' : 'status-disabled']">
                     <span class="status-dot-inner"></span>
                     {{ scope.row.status === 'active' ? '正常' : '禁用' }}
                   </span>
                 </template>
               </el-table-column>
-              <el-table-column label="操作" width="200" fixed="right">
-                <template slot-scope="scope">
+              <el-table-column label="操作">
+                <template v-slot="scope">
                   <div class="action-buttons">
                     <button class="neon-action-btn detail-btn" @click="viewStudentDetail(scope.row)">
                       <i class="el-icon-view"></i>
@@ -107,7 +107,7 @@
                 layout="total, prev, pager, next"
                 :total="studentTotal"
                 :page-size="10"
-                :current-page.sync="studentPage"
+                :current-page="studentPage"
                 class="neon-pagination"
                 @current-change="handleStudentPageChange"
               />
@@ -141,22 +141,22 @@
             </div>
 
             <!-- 商家列表 -->
-            <el-table :data="merchants" class="neon-table" style="width: 100%;" v-loading="merchantLoading">
-              <el-table-column prop="merchantId" label="商家账号" min-width="120" />
-              <el-table-column prop="name" label="商家名称" min-width="140" />
-              <el-table-column prop="contactPerson" label="联系人" min-width="100" />
-              <el-table-column prop="phone" label="手机号" min-width="150" />
-              <el-table-column prop="registerTime" label="注册时间" min-width="160" />
-              <el-table-column prop="status" label="状态" width="100" fixed="right">
-                <template slot-scope="scope">
+            <el-table :data="merchants" class="neon-table" style="width: 100%; margin-top: 0;" v-loading="merchantLoading">
+              <el-table-column prop="merchantId" label="商家账号" />
+              <el-table-column prop="name" label="商家名称" />
+              <el-table-column prop="contactPerson" label="联系人" />
+              <el-table-column prop="phone" label="手机号" />
+              <el-table-column prop="registerTime" label="注册时间" />
+              <el-table-column prop="status" label="状态">
+                <template v-slot="scope">
                   <span :class="['status-tag', scope.row.status === 'active' ? 'status-active' : 'status-disabled']">
                     <span class="status-dot-inner"></span>
                     {{ scope.row.status === 'active' ? '正常' : '禁用' }}
                   </span>
                 </template>
               </el-table-column>
-              <el-table-column label="操作" width="200" fixed="right">
-                <template slot-scope="scope">
+              <el-table-column label="操作">
+                <template v-slot="scope">
                   <div class="action-buttons">
                     <button class="neon-action-btn detail-btn" @click="viewMerchantDetail(scope.row)">
                       <i class="el-icon-view"></i>
@@ -180,7 +180,7 @@
                 layout="total, prev, pager, next"
                 :total="merchantTotal"
                 :page-size="10"
-                :current-page.sync="merchantPage"
+                :current-page="merchantPage"
                 class="neon-pagination"
                 @current-change="handleMerchantPageChange"
               />
@@ -191,40 +191,30 @@
     </div>
 
     <!-- 学生详情弹窗 -->
-    <el-dialog
-      :visible.sync="studentDetailVisible"
-      title="学生详情"
-      width="900px"
-      :close-on-click-modal="false"
-      custom-class="neon-dialog"
-    >
-      <div v-loading="studentDetailLoading" class="dialog-body">
-        <!-- 基本信息 -->
-        <div class="detail-section">
-          <h3 class="section-title">
-            <span class="section-dot" style="background: #00f5d4; box-shadow: 0 0 10px #00f5d4;"></span>
-            基本信息
-          </h3>
-          <div class="detail-section-inner">
+    <el-dialog title="学生详情" v-model="studentDetailVisible" width="700px">
+      <div v-loading="studentDetailLoading">
+        <div v-if="studentDetail.id" class="job-detail-content">
+          <div class="detail-section">
+            <h4 class="section-title">基本信息</h4>
             <div class="detail-grid">
-              <div class="info-item">
-                <span class="label">学号</span>
+              <div class="detail-item">
+                <span class="label">学号：</span>
                 <span class="value">{{ studentDetail.studentId || '-' }}</span>
               </div>
-              <div class="info-item">
-                <span class="label">姓名</span>
+              <div class="detail-item">
+                <span class="label">姓名：</span>
                 <span class="value">{{ studentDetail.name || '-' }}</span>
               </div>
-              <div class="info-item">
-                <span class="label">手机号</span>
+              <div class="detail-item">
+                <span class="label">手机号：</span>
                 <span class="value">{{ studentDetail.phone || '-' }}</span>
               </div>
-              <div class="info-item">
-                <span class="label">注册时间</span>
+              <div class="detail-item">
+                <span class="label">注册时间：</span>
                 <span class="value">{{ studentDetail.registerTime || '-' }}</span>
               </div>
-              <div class="info-item">
-                <span class="label">状态</span>
+              <div class="detail-item">
+                <span class="label">状态：</span>
                 <span class="value">
                   <span :class="['status-tag', studentDetail.status === 'active' ? 'status-active' : 'status-disabled']">
                     <span class="status-dot-inner"></span>
@@ -234,77 +224,58 @@
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- 简历信息 -->
-        <div class="detail-section">
-          <h3 class="section-title">
-            <span class="section-dot" style="background: #8338ec; box-shadow: 0 0 10px #8338ec;"></span>
-            简历信息
-          </h3>
-          <div class="detail-section-inner">
-            <div v-if="studentResume" class="resume-card">
+          <div class="detail-section">
+            <h4 class="section-title">简历信息</h4>
+            <div v-if="studentResume">
               <div class="detail-grid">
-                <div class="info-item">
-                  <span class="label">性别</span>
+                <div class="detail-item">
+                  <span class="label">性别：</span>
                   <span class="value">{{ getGenderText(studentResume.gender) }}</span>
                 </div>
-                <div class="info-item">
-                  <span class="label">学校</span>
+                <div class="detail-item">
+                  <span class="label">学校：</span>
                   <span class="value">{{ studentResume.school || '-' }}</span>
                 </div>
-                <div class="info-item">
-                  <span class="label">专业</span>
+                <div class="detail-item">
+                  <span class="label">专业：</span>
                   <span class="value">{{ studentResume.major || '-' }}</span>
                 </div>
-                <div class="info-item">
-                  <span class="label">学历</span>
+                <div class="detail-item">
+                  <span class="label">学历：</span>
                   <span class="value">{{ studentResume.education || '-' }}</span>
                 </div>
-                <div class="info-item">
-                  <span class="label">毕业年份</span>
+                <div class="detail-item">
+                  <span class="label">毕业年份：</span>
                   <span class="value">{{ studentResume.graduationYear || '-' }}</span>
                 </div>
-                <div class="info-item">
-                  <span class="label">邮箱</span>
+                <div class="detail-item">
+                  <span class="label">邮箱：</span>
                   <span class="value">{{ studentResume.email || '-' }}</span>
                 </div>
               </div>
-              <div class="resume-field">
-                <span class="label">技能特长</span>
-                <p>{{ studentResume.skills || '暂无' }}</p>
-              </div>
-              <div class="resume-field">
-                <span class="label">经历</span>
-                <p>{{ studentResume.experience || '暂无' }}</p>
-              </div>
-              <div class="resume-field">
-                <span class="label">自我介绍</span>
-                <p>{{ studentResume.selfIntroduction || '暂无' }}</p>
+              <div class="detail-text" style="margin-top: 16px;">
+                <p><strong>技能特长：</strong></p>
+                <div class="text-content">{{ studentResume.skills || '暂无' }}</div>
+                <p><strong>经历：</strong></p>
+                <div class="text-content">{{ studentResume.experience || '暂无' }}</div>
+                <p><strong>自我介绍：</strong></p>
+                <div class="text-content">{{ studentResume.selfIntroduction || '暂无' }}</div>
               </div>
             </div>
-            <div v-else class="empty-state">
-              <i class="el-icon-document"></i>
-              <span>暂无简历</span>
-            </div>
+            <div v-else class="empty-tip">暂无简历</div>
           </div>
-        </div>
 
-        <!-- 申请记录 -->
-        <div class="detail-section">
-          <h3 class="section-title">
-            <span class="section-dot" style="background: #ff006e; box-shadow: 0 0 10px #ff006e;"></span>
-            申请记录
-          </h3>
-          <div class="detail-section-inner">
-            <div v-if="studentApplications.length > 0" class="app-table-wrap">
-              <el-table :data="studentApplications" class="neon-table mini-table" size="small">
-                <el-table-column prop="jobTitle" label="兼职岗位" min-width="150" />
-                <el-table-column prop="merchantName" label="商家" min-width="120" />
-                <el-table-column prop="salary" label="薪资" width="100" />
-                <el-table-column prop="applyTime" label="申请时间" width="160" />
-                <el-table-column label="状态" width="100">
-                  <template slot-scope="scope">
+          <div class="detail-section">
+            <h4 class="section-title">申请记录</h4>
+            <div v-if="studentApplications.length > 0">
+              <el-table :data="studentApplications" size="small">
+                <el-table-column prop="jobTitle" label="兼职岗位" />
+                <el-table-column prop="merchantName" label="商家" />
+                <el-table-column prop="salary" label="薪资" />
+                <el-table-column prop="applyTime" label="申请时间" />
+                <el-table-column label="状态">
+                  <template v-slot="scope">
                     <span :class="['status-tag', 'status-' + getApplicationStatusType(scope.row.status)]">
                       {{ getApplicationStatusText(scope.row.status) }}
                     </span>
@@ -312,60 +283,45 @@
                 </el-table-column>
               </el-table>
             </div>
-            <div v-else class="empty-state">
-              <i class="el-icon-document"></i>
-              <span>暂无申请记录</span>
-            </div>
+            <div v-else class="empty-tip">暂无申请记录</div>
           </div>
         </div>
+        <div v-else class="empty-tip">暂无详情</div>
       </div>
-      <span slot="footer" class="dialog-footer">
-        <button class="neon-action-btn close-btn" @click="studentDetailVisible = false">
-          <i class="el-icon-close"></i>
-          <span>关闭</span>
-        </button>
-      </span>
+      <template #footer><span class="dialog-footer">
+        <el-button @click="studentDetailVisible = false">关闭</el-button>
+      </span></template>
     </el-dialog>
 
     <!-- 商家详情弹窗 -->
-    <el-dialog
-      :visible.sync="merchantDetailVisible"
-      title="商家详情"
-      width="900px"
-      :close-on-click-modal="false"
-      custom-class="neon-dialog"
-    >
-      <div v-loading="merchantDetailLoading" class="dialog-body">
-        <!-- 基本信息 -->
-        <div class="detail-section">
-          <h3 class="section-title">
-            <span class="section-dot" style="background: #00f5d4; box-shadow: 0 0 10px #00f5d4;"></span>
-            基本信息
-          </h3>
-          <div class="detail-section-inner">
+    <el-dialog title="商家详情" v-model="merchantDetailVisible" width="700px">
+      <div v-loading="merchantDetailLoading">
+        <div v-if="merchantDetail.id" class="job-detail-content">
+          <div class="detail-section">
+            <h4 class="section-title">基本信息</h4>
             <div class="detail-grid">
-              <div class="info-item">
-                <span class="label">商家账号</span>
+              <div class="detail-item">
+                <span class="label">商家账号：</span>
                 <span class="value">{{ merchantDetail.merchantId || '-' }}</span>
               </div>
-              <div class="info-item">
-                <span class="label">商家名称</span>
+              <div class="detail-item">
+                <span class="label">商家名称：</span>
                 <span class="value">{{ merchantDetail.name || '-' }}</span>
               </div>
-              <div class="info-item">
-                <span class="label">联系人</span>
+              <div class="detail-item">
+                <span class="label">联系人：</span>
                 <span class="value">{{ merchantDetail.contactPerson || '-' }}</span>
               </div>
-              <div class="info-item">
-                <span class="label">手机号</span>
+              <div class="detail-item">
+                <span class="label">手机号：</span>
                 <span class="value">{{ merchantDetail.phone || '-' }}</span>
               </div>
-              <div class="info-item">
-                <span class="label">注册时间</span>
+              <div class="detail-item">
+                <span class="label">注册时间：</span>
                 <span class="value">{{ merchantDetail.registerTime || '-' }}</span>
               </div>
-              <div class="info-item">
-                <span class="label">状态</span>
+              <div class="detail-item">
+                <span class="label">状态：</span>
                 <span class="value">
                   <span :class="['status-tag', merchantDetail.status === 'active' ? 'status-active' : 'status-disabled']">
                     <span class="status-dot-inner"></span>
@@ -375,23 +331,17 @@
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- 发布的兼职列表 -->
-        <div class="detail-section">
-          <h3 class="section-title">
-            <span class="section-dot" style="background: #ff006e; box-shadow: 0 0 10px #ff006e;"></span>
-            发布的兼职
-          </h3>
-          <div class="detail-section-inner">
-            <div v-if="merchantJobs.length > 0" class="app-table-wrap">
-              <el-table :data="merchantJobs" class="neon-table mini-table" size="small">
-                <el-table-column prop="title" label="兼职名称" min-width="180" />
-                <el-table-column prop="salary" label="薪资" width="120" />
-                <el-table-column prop="location" label="工作地点" width="150" />
-                <el-table-column prop="createTime" label="发布时间" width="160" />
-                <el-table-column label="状态" width="100">
-                  <template slot-scope="scope">
+          <div class="detail-section">
+            <h4 class="section-title">发布的兼职</h4>
+            <div v-if="merchantJobs.length > 0">
+              <el-table :data="merchantJobs" size="small">
+                <el-table-column prop="title" label="兼职名称" />
+                <el-table-column prop="salary" label="薪资" />
+                <el-table-column prop="location" label="工作地点" />
+                <el-table-column prop="createTime" label="发布时间" />
+                <el-table-column label="状态">
+                  <template v-slot="scope">
                     <span :class="['status-tag', scope.row.status === 1 ? 'status-active' : 'status-disabled']">
                       {{ scope.row.status === 1 ? '上架中' : '已下架' }}
                     </span>
@@ -399,19 +349,14 @@
                 </el-table-column>
               </el-table>
             </div>
-            <div v-else class="empty-state">
-              <i class="el-icon-document"></i>
-              <span>暂无发布的兼职</span>
-            </div>
+            <div v-else class="empty-tip">暂无发布的兼职</div>
           </div>
         </div>
+        <div v-else class="empty-tip">暂无详情</div>
       </div>
-      <span slot="footer" class="dialog-footer">
-        <button class="neon-action-btn close-btn" @click="merchantDetailVisible = false">
-          <i class="el-icon-close"></i>
-          <span>关闭</span>
-        </button>
-      </span>
+      <template #footer><span class="dialog-footer">
+        <el-button @click="merchantDetailVisible = false">关闭</el-button>
+      </span></template>
     </el-dialog>
   </div>
 </template>
@@ -742,6 +687,7 @@ export default {
 .scanline {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   background: repeating-linear-gradient(
     0deg,
     transparent,
@@ -850,11 +796,11 @@ export default {
 }
 
 /* ========== 霓虹标签页 ========== */
-.admin-user-management ::v-deep .neon-tabs.el-tabs__header {
+.admin-user-management :deep(.neon-tabs.el-tabs__header) {
   border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
   margin-bottom: 20px;
 }
-.admin-user-management ::v-deep .neon-tabs .el-tabs__item {
+.admin-user-management :deep(.neon-tabs .el-tabs__item) {
   color: #6b5e8a !important;
   font-weight: 600 !important;
   font-size: 15px !important;
@@ -864,19 +810,19 @@ export default {
   transition: all 0.3s !important;
   letter-spacing: 1px;
 }
-.admin-user-management ::v-deep .neon-tabs .el-tabs__item:hover {
+.admin-user-management :deep(.neon-tabs .el-tabs__item:hover) {
   color: #b0a0c8 !important;
 }
-.admin-user-management ::v-deep .neon-tabs .el-tabs__item.is-active {
+.admin-user-management :deep(.neon-tabs .el-tabs__item.is-active) {
   color: #d4c0f0 !important;
 }
-.admin-user-management ::v-deep .neon-tabs .el-tabs__active-bar {
+.admin-user-management :deep(.neon-tabs .el-tabs__active-bar) {
   height: 3px !important;
   background: linear-gradient(90deg, #ff006e, #8338ec) !important;
   border-radius: 2px !important;
   box-shadow: 0 0 12px rgba(255, 0, 110, 0.5), 0 0 24px rgba(131, 56, 236, 0.3) !important;
 }
-.admin-user-management ::v-deep .neon-tabs .el-tabs__nav-wrap::after {
+.admin-user-management :deep(.neon-tabs .el-tabs__nav-wrap::after) {
   background: rgba(255, 255, 255, 0.04) !important;
   height: 1px !important;
 }
@@ -943,7 +889,7 @@ export default {
   color: #5c4f7a;
   font-size: 15px;
 }
-.admin-user-management ::v-deep .neon-input .el-input__inner {
+.admin-user-management :deep(.neon-input .el-input__inner) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 10px !important;
@@ -953,21 +899,21 @@ export default {
   padding-left: 38px !important;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
-.admin-user-management ::v-deep .neon-input .el-input__inner:focus {
+.admin-user-management :deep(.neon-input .el-input__inner:focus) {
   border-color: rgba(131, 56, 236, 0.5) !important;
   box-shadow: 0 0 15px rgba(131, 56, 236, 0.08) !important;
   background: rgba(255, 255, 255, 0.06) !important;
 }
-.admin-user-management ::v-deep .neon-input .el-input__inner::placeholder {
+.admin-user-management :deep(.neon-input .el-input__inner::placeholder) {
   color: #5c4f7a !important;
   font-size: 13px;
 }
 
 /* 霓虹下拉选择器 */
-.admin-user-management ::v-deep .neon-select {
+.admin-user-management :deep(.neon-select) {
   width: 140px;
 }
-.admin-user-management ::v-deep .neon-select .el-input__inner {
+.admin-user-management :deep(.neon-select .el-input__inner) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 10px !important;
@@ -976,14 +922,14 @@ export default {
   font-size: 13px !important;
   transition: all 0.3s !important;
 }
-.admin-user-management ::v-deep .neon-select .el-input__inner:focus {
+.admin-user-management :deep(.neon-select .el-input__inner:focus) {
   border-color: rgba(131, 56, 236, 0.5) !important;
   box-shadow: 0 0 15px rgba(131, 56, 236, 0.08) !important;
 }
-.admin-user-management ::v-deep .neon-select .el-input__suffix {
+.admin-user-management :deep(.neon-select .el-input__suffix) {
   color: #5c4f7a;
 }
-.admin-user-management ::v-deep .neon-select .el-select__caret {
+.admin-user-management :deep(.neon-select .el-select__caret) {
   color: #5c4f7a !important;
   font-size: 14px !important;
 }
@@ -1019,22 +965,22 @@ export default {
 }
 
 /* ========== 霓虹表格 - 浮动卡片行 ========== */
-.admin-user-management ::v-deep .neon-table {
+.admin-user-management :deep(.neon-table) {
   background: transparent !important;
   color: #c4b8dc !important;
   border-radius: 12px;
   overflow: visible;
 }
-.admin-user-management ::v-deep .neon-table .el-table__header-wrapper {
+.admin-user-management :deep(.neon-table .el-table__header-wrapper) {
   margin-bottom: 0;
   border-radius: 10px 10px 0 0;
   overflow: hidden;
 }
-.admin-user-management ::v-deep .neon-table .el-table__body {
+.admin-user-management :deep(.neon-table .el-table__body) {
   border-collapse: separate;
   border-spacing: 0 8px;
 }
-.admin-user-management ::v-deep .neon-table th.el-table__cell {
+.admin-user-management :deep(.neon-table th.el-table__cell) {
   background: rgba(42, 38, 62, 0.7) !important;
   color: #d0c4e8 !important;
   font-weight: 600 !important;
@@ -1046,14 +992,14 @@ export default {
   backdrop-filter: blur(4px);
   transition: background 0.25s ease;
 }
-.admin-user-management ::v-deep .neon-table th.el-table__cell:first-child {
+.admin-user-management :deep(.neon-table th.el-table__cell:first-child) {
   padding-left: 20px !important;
 }
 /* 表头底部一条细亮线 */
-.admin-user-management ::v-deep .neon-table thead {
+.admin-user-management :deep(.neon-table thead) {
   position: relative;
 }
-.admin-user-management ::v-deep .neon-table thead::after {
+.admin-user-management :deep(.neon-table thead::after) {
   content: '';
   position: absolute;
   left: 0;
@@ -1065,7 +1011,7 @@ export default {
   z-index: 2;
 }
 /* 数据单元格：纯透明，直接透出外层磨砂玻璃底色 */
-.admin-user-management ::v-deep .neon-table td.el-table__cell {
+.admin-user-management :deep(.neon-table td.el-table__cell) {
   background: transparent !important;
   color: #b8acd0 !important;
   border-bottom: none !important;
@@ -1073,66 +1019,125 @@ export default {
   padding: 16px 16px !important;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.admin-user-management ::v-deep .neon-table td.el-table__cell:first-child {
+.admin-user-management :deep(.neon-table td.el-table__cell:first-child) {
   padding-left: 20px !important;
 }
 /* 行容器：行间8px间距，透出外层磨砂玻璃底色 */
-.admin-user-management ::v-deep .neon-table .el-table__body tr.el-table__row {
+.admin-user-management :deep(.neon-table .el-table__body tr.el-table__row) {
   background: transparent;
   border-radius: 10px;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02);
 }
-.admin-user-management ::v-deep .neon-table .el-table__body tr.el-table__row td.el-table__cell {
+.admin-user-management :deep(.neon-table .el-table__body tr.el-table__row td.el-table__cell) {
   background: transparent !important;
 }
 /* 行 hover：轻微上浮 + 淡紫色柔和霓虹光晕 */
-.admin-user-management ::v-deep .neon-table .el-table__body tr.el-table__row:hover {
+.admin-user-management :deep(.neon-table .el-table__body tr.el-table__row:hover) {
   transform: translateY(-2px);
   box-shadow:
     0 4px 20px rgba(131, 56, 236, 0.10),
     0 0 40px rgba(131, 56, 236, 0.04),
     0 0 0 1px rgba(131, 56, 236, 0.08);
 }
-.admin-user-management ::v-deep .neon-table .el-table__body tr.el-table__row:hover td.el-table__cell {
+.admin-user-management :deep(.neon-table .el-table__body tr.el-table__row:hover td.el-table__cell) {
   background: rgba(131, 56, 236, 0.03) !important;
   cursor: pointer;
 }
 /* 首尾单元格圆角 — 让行看起来像独立卡片 */
-.admin-user-management ::v-deep .neon-table .el-table__body tr.el-table__row td.el-table__cell:first-child {
+.admin-user-management :deep(.neon-table .el-table__body tr.el-table__row td.el-table__cell:first-child) {
   border-radius: 10px 0 0 10px;
 }
-.admin-user-management ::v-deep .neon-table .el-table__body tr.el-table__row td.el-table__cell:last-child {
+.admin-user-management :deep(.neon-table .el-table__body tr.el-table__row td.el-table__cell:last-child) {
   border-radius: 0 10px 10px 0;
 }
-.admin-user-management ::v-deep .neon-table .el-table__body tr.el-table__row--striped td {
+.admin-user-management :deep(.neon-table .el-table__body tr.el-table__row--striped td) {
   background: transparent !important;
 }
-.admin-user-management ::v-deep .neon-table::before {
+.admin-user-management :deep(.neon-table::before) {
   background: transparent !important;
 }
-.admin-user-management ::v-deep .neon-table .el-table__empty-text {
+/* ========== 固定列（状态/操作）修复 ========== */
+/* 固定列外层容器 — 盖掉 Element Plus 默认的白色背景和阴影 */
+.admin-user-management :deep(.neon-table .el-table__fixed-right),
+.admin-user-management :deep(.neon-table .el-table__fixed) {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+.admin-user-management :deep(.neon-table .el-table__fixed-right::before),
+.admin-user-management :deep(.neon-table .el-table__fixed::before) {
+  background-color: transparent !important;
+}
+/* 固定列内部各级 wrapper */
+.admin-user-management :deep(.neon-table .el-table__fixed-right .el-table__fixed-body-wrapper),
+.admin-user-management :deep(.neon-table .el-table__fixed .el-table__fixed-body-wrapper),
+.admin-user-management :deep(.neon-table .el-table__fixed-right .el-table__fixed-header-wrapper),
+.admin-user-management :deep(.neon-table .el-table__fixed .el-table__fixed-header-wrapper) {
+  background-color: transparent !important;
+}
+/* 固定列内 table / tbody / tr — 所有层级透明 */
+.admin-user-management :deep(.neon-table .el-table__fixed-right table),
+.admin-user-management :deep(.neon-table .el-table__fixed table),
+.admin-user-management :deep(.neon-table .el-table__fixed-right tbody),
+.admin-user-management :deep(.neon-table .el-table__fixed tbody),
+.admin-user-management :deep(.neon-table .el-table__fixed-right tr),
+.admin-user-management :deep(.neon-table .el-table__fixed tr) {
+  background-color: transparent !important;
+}
+/* 固定列表头背景 */
+.admin-user-management :deep(.neon-table .el-table__fixed-right th.el-table__cell),
+.admin-user-management :deep(.neon-table .el-table__fixed th.el-table__cell) {
+  background-color: rgba(42, 38, 62, 0.7) !important;
+  backdrop-filter: blur(4px);
+}
+/* 固定列 body 行间距 — 与主表同步 */
+.admin-user-management :deep(.neon-table .el-table__fixed-right .el-table__body),
+.admin-user-management :deep(.neon-table .el-table__fixed .el-table__body) {
+  border-collapse: separate;
+  border-spacing: 0 8px;
+  background-color: transparent !important;
+}
+/* 固定列数据单元格 */
+.admin-user-management :deep(.neon-table .el-table__fixed-right td.el-table__cell),
+.admin-user-management :deep(.neon-table .el-table__fixed td.el-table__cell) {
+  background-color: transparent !important;
+  border-bottom: none !important;
+}
+.admin-user-management :deep(.neon-table .el-table__fixed-right .el-table__body tr.el-table__row:hover td.el-table__cell),
+.admin-user-management :deep(.neon-table .el-table__fixed .el-table__body tr.el-table__row:hover td.el-table__cell) {
+  background-color: rgba(131, 56, 236, 0.03) !important;
+}
+.admin-user-management :deep(.neon-table .el-table__fixed-right tr.el-table__row td.el-table__cell:first-child),
+.admin-user-management :deep(.neon-table .el-table__fixed tr.el-table__row td.el-table__cell:first-child) {
+  border-radius: 10px 0 0 10px;
+}
+.admin-user-management :deep(.neon-table .el-table__fixed-right tr.el-table__row td.el-table__cell:last-child),
+.admin-user-management :deep(.neon-table .el-table__fixed tr.el-table__row td.el-table__cell:last-child) {
+  border-radius: 0 10px 10px 0;
+}
+
+.admin-user-management :deep(.neon-table .el-table__empty-text) {
   color: #5c4f7a !important;
 }
-.admin-user-management ::v-deep .neon-table .el-table__body-wrapper {
+.admin-user-management :deep(.neon-table .el-table__body-wrapper) {
   scrollbar-width: thin;
   scrollbar-color: rgba(131, 56, 236, 0.15) transparent;
   margin-top: 0;
   overflow-x: auto !important;
 }
-.admin-user-management ::v-deep .neon-table .el-table__body-wrapper::-webkit-scrollbar {
+.admin-user-management :deep(.neon-table .el-table__body-wrapper::-webkit-scrollbar) {
   width: 4px;
   height: 4px;
 }
-.admin-user-management ::v-deep .neon-table .el-table__body-wrapper::-webkit-scrollbar-track {
+.admin-user-management :deep(.neon-table .el-table__body-wrapper::-webkit-scrollbar-track) {
   background: transparent;
 }
-.admin-user-management ::v-deep .neon-table .el-table__body-wrapper::-webkit-scrollbar-thumb {
+.admin-user-management :deep(.neon-table .el-table__body-wrapper::-webkit-scrollbar-thumb) {
   background: rgba(131, 56, 236, 0.2);
   border-radius: 4px;
 }
-.admin-user-management ::v-deep .neon-table .cell {
+.admin-user-management :deep(.neon-table .cell) {
   padding-left: 0 !important;
   padding-right: 0 !important;
 }
@@ -1206,58 +1211,51 @@ export default {
   padding: 5px 14px;
   border: none;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  letter-spacing: 0.3px;
   white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 .neon-action-btn i {
   font-size: 14px;
 }
 .detail-btn {
-  background: rgba(131, 56, 236, 0.1);
-  color: #a78bfa;
-  border: 1px solid rgba(131, 56, 236, 0.2);
+  background: rgba(131, 56, 236, 0.15);
+  color: #e0d0ff;
+  border: 1px solid rgba(131, 56, 236, 0.35);
+  text-shadow: 0 0 8px rgba(200, 170, 255, 0.2);
 }
 .detail-btn:hover {
-  background: rgba(131, 56, 236, 0.2);
-  border-color: rgba(131, 56, 236, 0.4);
-  box-shadow: 0 0 16px rgba(131, 56, 236, 0.15);
+  background: rgba(131, 56, 236, 0.25);
+  border-color: rgba(131, 56, 236, 0.6);
+  box-shadow: 0 0 20px rgba(131, 56, 236, 0.3);
   transform: translateY(-1px);
+  color: #f0e6ff;
 }
 .warn-btn {
-  background: rgba(255, 140, 66, 0.1);
-  color: #ff8c42;
-  border: 1px solid rgba(255, 140, 66, 0.2);
+  background: rgba(255, 140, 66, 0.12);
+  color: #ffa366;
+  border: 1px solid rgba(255, 140, 66, 0.25);
 }
 .warn-btn:hover {
-  background: rgba(255, 140, 66, 0.2);
-  border-color: rgba(255, 140, 66, 0.4);
-  box-shadow: 0 0 16px rgba(255, 140, 66, 0.15);
+  background: rgba(255, 140, 66, 0.22);
+  border-color: rgba(255, 140, 66, 0.5);
+  box-shadow: 0 0 16px rgba(255, 140, 66, 0.2);
   transform: translateY(-1px);
 }
 .success-btn {
-  background: rgba(0, 245, 212, 0.1);
-  color: #00f5d4;
-  border: 1px solid rgba(0, 245, 212, 0.2);
+  background: rgba(0, 245, 212, 0.12);
+  color: #26ffdd;
+  border: 1px solid rgba(0, 245, 212, 0.25);
 }
 .success-btn:hover {
-  background: rgba(0, 245, 212, 0.2);
-  border-color: rgba(0, 245, 212, 0.4);
-  box-shadow: 0 0 16px rgba(0, 245, 212, 0.15);
+  background: rgba(0, 245, 212, 0.22);
+  border-color: rgba(0, 245, 212, 0.5);
+  box-shadow: 0 0 16px rgba(0, 245, 212, 0.2);
   transform: translateY(-1px);
-}
-.close-btn {
-  background: rgba(255, 255, 255, 0.04);
-  color: #8a7fb5;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-.close-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #c4b8dc;
-  border-color: rgba(255, 255, 255, 0.2);
 }
 
 /* ========== 分页 ========== */
@@ -1268,7 +1266,7 @@ export default {
   padding-top: 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.03);
 }
-.admin-user-management ::v-deep .neon-pagination {
+.admin-user-management :deep(.neon-pagination) {
   font-weight: 400 !important;
   background: rgba(5, 3, 12, 0.5) !important;
   backdrop-filter: blur(8px) !important;
@@ -1279,13 +1277,13 @@ export default {
   align-items: center !important;
   box-shadow: 0 0 15px rgba(255, 0, 110, 0.03) !important;
 }
-.admin-user-management ::v-deep .neon-pagination .el-pagination__total {
+.admin-user-management :deep(.neon-pagination .el-pagination__total) {
   color: #6b5e8a !important;
   font-size: 12px !important;
   margin-right: 12px !important;
 }
-.admin-user-management ::v-deep .neon-pagination button,
-.admin-user-management ::v-deep .neon-pagination .el-pager li {
+.admin-user-management :deep(.neon-pagination button),
+.admin-user-management :deep(.neon-pagination .el-pager li) {
   background: transparent !important;
   color: #6b5e8a !important;
   border: none !important;
@@ -1296,328 +1294,195 @@ export default {
   border-radius: 6px !important;
   transition: all 0.3s ease !important;
 }
-.admin-user-management ::v-deep .neon-pagination .el-pager li:hover {
+.admin-user-management :deep(.neon-pagination .el-pager li:hover) {
   color: #b0a0c8 !important;
   background: rgba(30, 20, 50, 0.4) !important;
 }
-.admin-user-management ::v-deep .neon-pagination .el-pager li.active {
+.admin-user-management :deep(.neon-pagination .el-pager li.active) {
   color: #00f5d4 !important;
   font-weight: 700 !important;
   background: rgba(0, 245, 212, 0.05) !important;
   box-shadow: 0 0 14px rgba(0, 245, 212, 0.12), 0 0 30px rgba(0, 245, 212, 0.04) !important;
   text-shadow: 0 0 10px rgba(0, 245, 212, 0.3) !important;
 }
-.admin-user-management ::v-deep .neon-pagination .el-pagination__jump {
+.admin-user-management :deep(.neon-pagination .el-pagination__jump) {
   color: #5c4f7a !important;
   margin-left: 8px !important;
   font-size: 12px !important;
 }
-.admin-user-management ::v-deep .neon-pagination .el-input__inner {
+.admin-user-management :deep(.neon-pagination .el-input__inner) {
   background: rgba(5, 3, 12, 0.5) !important;
   border: 1px solid rgba(40, 25, 65, 0.3) !important;
   color: #8a7fb5 !important;
   height: 26px !important;
   border-radius: 6px !important;
 }
-.admin-user-management ::v-deep .neon-pagination .el-input__inner:focus {
+.admin-user-management :deep(.neon-pagination .el-input__inner:focus) {
   border-color: rgba(0, 245, 212, 0.3) !important;
   box-shadow: 0 0 12px rgba(0, 245, 212, 0.06) !important;
 }
-.admin-user-management ::v-deep .neon-pagination .btn-prev,
-.admin-user-management ::v-deep .neon-pagination .btn-next {
+.admin-user-management :deep(.neon-pagination .btn-prev),
+.admin-user-management :deep(.neon-pagination .btn-next) {
   color: #5c4f7a !important;
 }
-.admin-user-management ::v-deep .neon-pagination .btn-prev:hover,
-.admin-user-management ::v-deep .neon-pagination .btn-next:hover {
+.admin-user-management :deep(.neon-pagination .btn-prev:hover),
+.admin-user-management :deep(.neon-pagination .btn-next:hover) {
   color: #b0a0c8 !important;
 }
 
-/* ========== 霓虹弹窗 ========== */
-.admin-user-management ::v-deep .neon-dialog {
-  background: rgba(15, 15, 25, 0.97) !important;
-  border: 1px solid rgba(255, 255, 255, 0.06) !important;
-  border-radius: 20px !important;
-  box-shadow:
-    0 20px 60px rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(255, 255, 255, 0.03) inset,
-    0 0 80px rgba(131, 56, 236, 0.06) !important;
-  overflow: hidden;
+/* ========== 弹窗 ========== */
+.admin-user-management :deep(.el-dialog) {
+  background: rgba(15, 15, 25, 0.95) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5) !important;
 }
-.admin-user-management ::v-deep .neon-dialog .el-dialog__header {
-  padding: 20px 28px 16px !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
-  background: rgba(255, 255, 255, 0.01);
+.admin-user-management :deep(.el-dialog__title) {
+  color: #fff !important;
 }
-.admin-user-management ::v-deep .neon-dialog .el-dialog__title {
-  color: #d4c0f0 !important;
-  font-size: 18px !important;
-  font-weight: 700 !important;
-  letter-spacing: 1px;
+.admin-user-management :deep(.el-dialog__header) {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
-.admin-user-management ::v-deep .neon-dialog .el-dialog__headerbtn {
-  top: 20px !important;
-  right: 24px !important;
+.admin-user-management :deep(.el-dialog__body) {
+  color: rgba(255, 255, 255, 0.7) !important;
 }
-.admin-user-management ::v-deep .neon-dialog .el-dialog__headerbtn .el-dialog__close {
-  color: #5c4f7a !important;
-  font-size: 18px !important;
-  transition: all 0.3s !important;
-}
-.admin-user-management ::v-deep .neon-dialog .el-dialog__headerbtn:hover .el-dialog__close {
-  color: #ff006e !important;
-  transform: rotate(90deg);
-}
-.admin-user-management ::v-deep .neon-dialog .el-dialog__body {
-  padding: 24px 28px !important;
-  color: #c4b8dc !important;
-}
-.admin-user-management ::v-deep .neon-dialog .el-dialog__footer {
-  padding: 16px 28px !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.04) !important;
-  background: rgba(255, 255, 255, 0.01);
+.admin-user-management :deep(.el-dialog__footer) {
+  border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
 
-.dialog-body {
-  max-height: 65vh;
+/* ========== 详情弹窗样式 ========== */
+.job-detail-content {
+  max-height: 60vh;
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(131, 56, 236, 0.15) transparent;
-}
-.dialog-body::-webkit-scrollbar {
-  width: 4px;
-}
-.dialog-body::-webkit-scrollbar-track {
-  background: transparent;
-}
-.dialog-body::-webkit-scrollbar-thumb {
-  background: rgba(131, 56, 236, 0.2);
-  border-radius: 4px;
 }
 
-/* ========== 详情区块 ========== */
 .detail-section {
-  margin-bottom: 28px;
-  background: rgba(20, 17, 40, 0.6);
-  backdrop-filter: blur(16px);
-  border-radius: 14px;
-  padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.04);
-  box-shadow:
-    0 4px 24px rgba(0, 0, 0, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.02);
-  transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
-}
-.detail-section::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+  margin-bottom: 20px;
 }
 .detail-section:last-child {
   margin-bottom: 0;
 }
-.detail-section-inner {
-  padding: 20px 24px 24px;
-}
+
 .section-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: #c8b8e0;
-  margin: 0 0 16px 0;
-  padding: 16px 24px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  letter-spacing: 0.5px;
-  background: rgba(255, 255, 255, 0.01);
-}
-.section-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  animation: dotGlow 2s ease-in-out infinite alternate;
-}
-@keyframes dotGlow {
-  0% { opacity: 0.6; filter: blur(0); }
-  100% { opacity: 1; filter: blur(1px); }
+  margin: 0 0 12px 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 16px;
+  color: #fff;
 }
 
 .detail-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 0;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
 }
-.info-item {
+
+.detail-item {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 20px;
-  background: rgba(255, 255, 255, 0.01);
-  border-radius: 8px;
-  transition: all 0.25s ease;
-  border: 1px solid transparent;
-}
-.info-item:hover {
-  background: rgba(131, 56, 236, 0.04);
-  border-color: rgba(131, 56, 236, 0.08);
-}
-.info-item .label {
-  color: #7a6e9a;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-}
-.info-item .value {
-  color: #d0c4e8;
-  font-size: 14px;
-  font-weight: 500;
-  text-shadow: 0 0 20px rgba(200, 180, 230, 0.04);
-}
-.info-item .value .status-tag {
-  margin-top: 2px;
+  align-items: flex-start;
 }
 
-.resume-card {
-  border-radius: 10px;
-  padding: 16px 0 0;
+.detail-item.full-width {
+  grid-column: 1 / -1;
 }
-.resume-field {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(131, 56, 236, 0.08);
+
+.detail-item .label {
+  color: rgba(255, 255, 255, 0.5);
+  min-width: 80px;
+  flex-shrink: 0;
 }
-.resume-field .label {
-  color: #7a6e9a;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  display: block;
-  margin-bottom: 6px;
+
+.detail-item .value {
+  color: rgba(255, 255, 255, 0.8);
+  word-break: break-word;
 }
-.resume-field p {
-  margin: 0;
-  color: #c8b8e0;
-  font-size: 14px;
-  line-height: 1.6;
+
+.detail-item .value.salary {
+  color: #ff006e;
+  font-weight: bold;
+}
+
+.detail-text {
+  color: rgba(255, 255, 255, 0.6);
+  line-height: 1.8;
+}
+
+.detail-text p {
+  margin: 0 0 8px 0;
+}
+
+.text-content {
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 6px;
   white-space: pre-wrap;
+  margin-bottom: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
 }
 
-.empty-state {
+.empty-tip {
   text-align: center;
-  padding: 40px 20px;
-  color: #5c4f7a;
-  background: rgba(18, 15, 38, 0.2);
-  border-radius: 10px;
-  border: 1px dashed rgba(255, 255, 255, 0.03);
-  transition: all 0.3s ease;
-}
-.empty-state:hover {
-  border-color: rgba(131, 56, 236, 0.08);
-  background: rgba(18, 15, 38, 0.3);
-}
-.empty-state i {
-  font-size: 40px;
-  margin-bottom: 10px;
-  display: block;
-}
-.empty-state span {
-  font-size: 14px;
-}
-
-.app-table-wrap {
-  margin-top: 4px;
-  border-radius: 10px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.03);
-}
-.admin-user-management ::v-deep .mini-table {
-  overflow: hidden;
-}
-.admin-user-management ::v-deep .mini-table .el-table__body {
-  border-collapse: separate;
-  border-spacing: 0;
-}
-.admin-user-management ::v-deep .mini-table th.el-table__cell {
-  font-size: 11px !important;
-  padding: 8px 6px !important;
-}
-.admin-user-management ::v-deep .mini-table td.el-table__cell {
-  font-size: 12px !important;
-  padding: 8px 6px !important;
-}
-.admin-user-management ::v-deep .mini-table .el-table__body tr.el-table__row:hover {
-  transform: none;
-  box-shadow: none;
+  color: rgba(255, 255, 255, 0.4);
+  padding: 40px 0;
 }
 
 /* ========== 加载动画覆盖 ========== */
-.admin-user-management ::v-deep .el-loading-mask {
-  background: rgba(10, 7, 24, 0.6) !important;
-  backdrop-filter: blur(4px);
+.admin-user-management :deep(.el-loading-mask) {
+  background: rgba(16, 15, 31, 0.85) !important;
 }
-.admin-user-management ::v-deep .el-loading-spinner .circular {
+.admin-user-management :deep(.el-loading-spinner .circular) {
   animation: loadingSpin 1s linear infinite;
 }
 @keyframes loadingSpin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
-.admin-user-management ::v-deep .el-loading-spinner .path {
+.admin-user-management :deep(.el-loading-spinner .path) {
   stroke: #8338ec !important;
   stroke-width: 3 !important;
 }
-.admin-user-management ::v-deep .el-loading-spinner .el-loading-text {
+.admin-user-management :deep(.el-loading-spinner .el-loading-text) {
   color: #7a6e9a !important;
   font-size: 13px !important;
   letter-spacing: 1px;
 }
 
 /* ========== 下拉选项菜单 ========== */
-.admin-user-management ::v-deep .el-select-dropdown {
+.admin-user-management :deep(.el-select-dropdown) {
   background: rgba(15, 15, 25, 0.97) !important;
   border: 1px solid rgba(255, 255, 255, 0.06) !important;
   border-radius: 12px !important;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5) !important;
 }
-.admin-user-management ::v-deep .el-select-dropdown .el-select-dropdown__item {
+.admin-user-management :deep(.el-select-dropdown .el-select-dropdown__item) {
   color: #8a7fb5 !important;
   font-size: 13px !important;
   padding: 6px 16px !important;
   transition: all 0.2s !important;
 }
-.admin-user-management ::v-deep .el-select-dropdown .el-select-dropdown__item:hover {
+.admin-user-management :deep(.el-select-dropdown .el-select-dropdown__item:hover) {
   background: rgba(131, 56, 236, 0.1) !important;
   color: #d4c0f0 !important;
 }
-.admin-user-management ::v-deep .el-select-dropdown .el-select-dropdown__item.selected {
+.admin-user-management :deep(.el-select-dropdown .el-select-dropdown__item.selected) {
   color: #00f5d4 !important;
   font-weight: 600 !important;
   background: rgba(0, 245, 212, 0.04) !important;
 }
-.admin-user-management ::v-deep .el-select-dropdown .el-popper__arrow::before {
+.admin-user-management :deep(.el-select-dropdown .el-popper__arrow::before) {
   background: rgba(15, 15, 25, 0.97) !important;
   border-color: rgba(255, 255, 255, 0.06) !important;
 }
 
 /* ========== 消息提示覆盖 ========== */
-.admin-user-management ::v-deep .el-message {
+.admin-user-management :deep(.el-message) {
   background: rgba(15, 15, 25, 0.95) !important;
   border: 1px solid rgba(255, 255, 255, 0.06) !important;
   border-radius: 12px !important;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5) !important;
   backdrop-filter: blur(20px);
 }
-.admin-user-management ::v-deep .el-message .el-message__content {
+.admin-user-management :deep(.el-message .el-message__content) {
   color: #c4b8dc !important;
 }
 
@@ -1646,7 +1511,7 @@ export default {
   .search-input-wrap {
     width: 100%;
   }
-  .admin-user-management ::v-deep .neon-select {
+  .admin-user-management :deep(.neon-select) {
     width: 100%;
   }
   .action-buttons {
@@ -1659,16 +1524,16 @@ export default {
   .detail-grid {
     grid-template-columns: 1fr;
   }
-  .admin-user-management ::v-deep .neon-table {
+  .admin-user-management :deep(.neon-table) {
     overflow-x: auto !important;
   }
 }
 @media (max-width: 480px) {
-  .admin-user-management ::v-deep .neon-dialog {
+  .admin-user-management :deep(.el-dialog) {
     width: 95% !important;
     border-radius: 16px !important;
   }
-  .admin-user-management ::v-deep .neon-dialog .el-dialog__body {
+  .admin-user-management :deep(.el-dialog__body) {
     padding: 16px 20px !important;
   }
 }
